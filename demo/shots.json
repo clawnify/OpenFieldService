@@ -1,0 +1,40 @@
+{
+  "shots": [
+    {
+      "name": "schedule",
+      "caption": "The week's jobs by day, each with its time, customer, service and technician.",
+      "steps": [
+        { "click": { "text": "Schedule", "selector": "button" } }
+      ]
+    },
+    {
+      "name": "job",
+      "caption": "Open a job for its customer, time, price, service and technician, with its status and assignment beside it.",
+      "steps": [
+        { "click": { "text": "Schedule", "selector": "button" } },
+        { "click": { "text": "Juniper House", "selector": "button" } }
+      ]
+    },
+    {
+      "name": "new-job",
+      "caption": "Book a job from the schedule: customer, service, technician, date and time.",
+      "steps": [
+        { "click": { "text": "Schedule", "selector": "button" } },
+        { "click": { "text": "New job", "selector": "button" } }
+      ]
+    },
+    {
+      "name": "job-to-invoice-video",
+      "caption": "Open today's first job from the schedule, start it, complete it, and turn it into an invoice.",
+      "alt": "A recording of the field service app: the cursor opens the Schedule, clicks the Juniper House job, sets its status to In Progress and then Completed, and clicks Create Invoice, which opens the invoice list with a $125 draft invoice for the job.",
+      "video": true,
+      "steps": [
+        { "click": { "text": "Schedule", "selector": "button" }, "seconds": 1.5 },
+        { "click": { "text": "Juniper House", "selector": "button" }, "seconds": 1.8 },
+        { "click": { "text": "In Progress", "selector": "button" }, "seconds": 1.2 },
+        { "click": { "text": "Completed", "selector": "button" }, "seconds": 1.5 },
+        { "click": { "text": "Create Invoice", "selector": "button" }, "seconds": 3.5 }
+      ]
+    }
+  ]
+}
