@@ -30,7 +30,7 @@
       "video": true,
       "steps": [
         { "click": { "text": "Schedule", "selector": "button" }, "seconds": 1.5 },
-        { "click": { "text": "Juniper House", "selector": "button" }, "seconds": 1.8 },
+        { "click": { "text": "Juniper House", "selector": "button" }, "seconds": 5 },
         { "click": { "text": "In Progress", "selector": "button" }, "seconds": 1.2 },
         { "click": { "text": "Completed", "selector": "button" }, "seconds": 1.5 },
         { "click": { "text": "Create Invoice", "selector": "button" }, "seconds": 3.5 }
