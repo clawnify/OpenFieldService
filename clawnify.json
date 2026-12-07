@@ -10,7 +10,8 @@
   "app": {
     "framework": "preact+hono",
     "database": true,
-    "storage": false
+    "storage": false,
+    "offline": true
   },
 
   "deploy": {
