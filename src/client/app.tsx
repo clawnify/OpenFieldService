@@ -1,8 +1,10 @@
 import { reportLocation } from "@clawnify/app/client";
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { AppContext } from "./context";
 import { useAppState } from "./hooks/use-app";
+import { useConnectivity } from "./hooks/use-connectivity";
 import { useRouter } from "./hooks/use-router";
+import { shouldRedirectToScheduleOffline } from "./offline";
 import { Sidebar } from "./components/sidebar";
 import { Dashboard } from "./components/dashboard";
 import { ScheduleView } from "./components/schedule-view";
@@ -31,10 +33,31 @@ export function App() {
     }
   }, [isAgent]);
 
-  const { view, id, navigate } = useRouter();
+  const { view, id, navigate: rawNavigate, replace } = useRouter();
+  const userNavigatedRef = useRef(false);
+  const navigate = useCallback((to: string) => {
+    userNavigatedRef.current = true;
+    rawNavigate(to);
+  }, [rawNavigate]);
+  const { readOnly } = useConnectivity();
   const appState = useAppState(isAgent, navigate);
   const [detailError, setDetailError] = useState<string | null>(null);
   useEffect(() => { reportLocation(window.location.pathname + window.location.search); }, [view, id]);
+
+  // If the app booted on `/` while offline (including flaky Wi-Fi where
+  // navigator.onLine started true), land on the cached Schedule view instead
+  // of an unavailable Dashboard.
+  useEffect(() => {
+    if (
+      !appState.loading &&
+      !appState.liveDataLoaded &&
+      readOnly &&
+      !userNavigatedRef.current &&
+      shouldRedirectToScheduleOffline(window.location.pathname, true)
+    ) {
+      replace("/schedule");
+    }
+  }, [appState.loading, appState.liveDataLoaded, readOnly, replace]);
 
   // Load detail when URL has an ID
   useEffect(() => {
@@ -58,8 +81,22 @@ export function App() {
         {detailError && <button class="btn" onClick={() => navigate("/schedule")}>Back to schedule</button>}
       </div></div>;
     }
-    if (view === "customers" && id && appState.selectedCustomer) return <CustomerDetail />;
-    if (view === "invoices" && id && appState.selectedInvoice) return <InvoiceDetail />;
+    if (view === "customers" && id) {
+      if (appState.selectedCustomer) return <CustomerDetail />;
+      return <div class="page"><div class="empty-state" role={detailError ? "alert" : "status"}>
+        <h2>{detailError ? "Customer unavailable" : "Loading customer…"}</h2>
+        {detailError && <p>{detailError}</p>}
+        {detailError && <button class="btn" onClick={() => navigate("/schedule")}>Back to schedule</button>}
+      </div></div>;
+    }
+    if (view === "invoices" && id) {
+      if (appState.selectedInvoice) return <InvoiceDetail />;
+      return <div class="page"><div class="empty-state" role={detailError ? "alert" : "status"}>
+        <h2>{detailError ? "Invoice unavailable" : "Loading invoice…"}</h2>
+        {detailError && <p>{detailError}</p>}
+        {detailError && <button class="btn" onClick={() => navigate("/schedule")}>Back to schedule</button>}
+      </div></div>;
+    }
     switch (view) {
       case "schedule": return <ScheduleView />;
       case "jobs": return <JobList />;

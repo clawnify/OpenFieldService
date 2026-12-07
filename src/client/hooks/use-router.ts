@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "preact/hooks";
+import { shouldRedirectToScheduleOffline } from "../offline";
 import type { View } from "../types";
 
 export interface RouteState {
@@ -29,10 +30,21 @@ function parseRoute(path: string): RouteState {
 }
 
 export function useRouter() {
-  const [route, setRoute] = useState<RouteState>(() => parseRoute(window.location.pathname));
+  const [route, setRoute] = useState<RouteState>(() => {
+    if (shouldRedirectToScheduleOffline(window.location.pathname, !navigator.onLine)) {
+      window.history.replaceState(null, "", "/schedule");
+      return parseRoute("/schedule");
+    }
+    return parseRoute(window.location.pathname);
+  });
 
   const navigate = useCallback((to: string) => {
     window.history.pushState(null, "", to);
+    setRoute(parseRoute(to));
+  }, []);
+
+  const replace = useCallback((to: string) => {
+    window.history.replaceState(null, "", to);
     setRoute(parseRoute(to));
   }, []);
 
@@ -42,5 +54,5 @@ export function useRouter() {
     return () => window.removeEventListener("popstate", handler);
   }, []);
 
-  return { ...route, navigate };
+  return { ...route, navigate, replace };
 }

@@ -16,7 +16,7 @@ const navItems: { view: View; path: string; label: string; icon: typeof LayoutDa
 ];
 
 export function Sidebar({ currentView }: { currentView: View }) {
-  const { navigate, stats } = useApp();
+  const { navigate, stats, liveDataLoaded } = useApp();
 
   const [collapsed, setCollapsed] = useState(false);
 
@@ -68,11 +68,11 @@ export function Sidebar({ currentView }: { currentView: View }) {
       {nav.card && !collapsed && <div style={{ padding: "0 8px 8px" }}>{nav.card}</div>}
       <div class="sidebar-footer">
         <div class="sidebar-stat">
-          <span class="sidebar-stat-value">{stats.today_jobs}</span>
+          <span class="sidebar-stat-value">{liveDataLoaded ? stats.today_jobs : "—"}</span>
           <span class="sidebar-stat-label">Today</span>
         </div>
         <div class="sidebar-stat">
-          <span class="sidebar-stat-value">{stats.upcoming_jobs}</span>
+          <span class="sidebar-stat-value">{liveDataLoaded ? stats.upcoming_jobs : "—"}</span>
           <span class="sidebar-stat-label">Upcoming</span>
         </div>
       </div>

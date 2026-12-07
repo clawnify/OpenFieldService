@@ -1,6 +1,7 @@
 import { calendarDate, weekRange } from "../calendar";
-import { useState, useCallback, useEffect } from "preact/hooks";
-import { api } from "../api";
+import { useState, useCallback, useEffect, useRef } from "preact/hooks";
+import { api, OfflineError } from "../api";
+import { isOfflineStorageEnabled, selectSchedulePrefetchIds } from "../offline";
 import type {
   Job, Customer, Technician, ServiceType, Material, Invoice, Stats, PaginatedState,
   CustomerLookup, TechnicianLookup, Priority,
@@ -11,6 +12,8 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
   const [stats, setStats] = useState<Stats>({ jobs: 0, customers: 0, technicians: 0, service_types: 0, today_jobs: 0, upcoming_jobs: 0, completed_jobs: 0, revenue: 0, invoices_outstanding: 0, invoices_overdue: 0 });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [liveDataLoaded, setLiveDataLoaded] = useState(false);
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
 
   // Jobs
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -95,15 +98,25 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
   }, []);
 
   const fetchSchedule = useCallback(async (start: string, end: string) => {
-    const data = await api<{ jobs: Job[] }>("GET", `/api/schedule?start=${start}&end=${end}`);
-    setScheduleJobs(data.jobs);
-    const today = calendarDate(new Date());
-    if (today >= start && today <= end && navigator.onLine) {
-      void Promise.allSettled(
-        data.jobs
-          .filter((job) => job.scheduled_date === today)
-          .map((job) => api<{ job: Job }>("GET", `/api/jobs/${job.id}`)),
-      );
+    try {
+      const data = await api<{ jobs: Job[] }>("GET", `/api/schedule?start=${start}&end=${end}`);
+      setScheduleJobs(data.jobs);
+      setScheduleError(null);
+      const today = calendarDate(new Date());
+      if (today >= start && today <= end && navigator.onLine) {
+        void isOfflineStorageEnabled()
+          .then((enabled) => {
+            if (!enabled) return;
+            const ids = selectSchedulePrefetchIds(data.jobs, today);
+            return Promise.allSettled(
+              ids.map((id) => api<{ job: Job }>("GET", `/api/jobs/${id}`)),
+            );
+          })
+          .catch(() => undefined);
+      }
+    } catch (err) {
+      setScheduleError((err as Error).message);
+      throw err;
     }
   }, []);
 
@@ -116,44 +129,84 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
     setTechnicianLookup(t.technicians);
   }, []);
 
-  // ── Initial load ──
+  const jobsQueryRef = useRef({ pag: jobsPag, search: jobsSearch, status: jobsStatusFilter });
+  jobsQueryRef.current = { pag: jobsPag, search: jobsSearch, status: jobsStatusFilter };
+  const customersQueryRef = useRef({ pag: customersPag, search: customersSearch });
+  customersQueryRef.current = { pag: customersPag, search: customersSearch };
+  const invoicesQueryRef = useRef({ pag: invoicesPag, status: invoicesStatusFilter });
+  invoicesQueryRef.current = { pag: invoicesPag, status: invoicesStatusFilter };
+  const scheduleRangeRef = useRef({ start: scheduleStart, end: scheduleEnd });
+  scheduleRangeRef.current = { start: scheduleStart, end: scheduleEnd };
 
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
-      try {
-        await Promise.all([
-          fetchStats(),
-          fetchJobs(jobsPag, "", ""),
-          fetchCustomers(customersPag, ""),
-          fetchTechnicians(),
-          fetchServiceTypes(),
-          fetchMaterials(),
-          fetchInvoices(invoicesPag, ""),
-          fetchSchedule(scheduleStart, scheduleEnd),
-          fetchLookups(),
-        ]);
-      } catch (err) {
-        setError((err as Error).message);
-      } finally {
-        setLoading(false);
+  const loadAll = useCallback(async (showSpinner: boolean): Promise<boolean> => {
+    if (showSpinner) setLoading(true);
+    try {
+      const [scheduleResult, ...liveResults] = await Promise.allSettled([
+        fetchSchedule(scheduleRangeRef.current.start, scheduleRangeRef.current.end),
+        fetchStats(),
+        fetchJobs(jobsQueryRef.current.pag, jobsQueryRef.current.search, jobsQueryRef.current.status),
+        fetchCustomers(customersQueryRef.current.pag, customersQueryRef.current.search),
+        fetchTechnicians(),
+        fetchServiceTypes(),
+        fetchMaterials(),
+        fetchInvoices(invoicesQueryRef.current.pag, invoicesQueryRef.current.status),
+        fetchLookups(),
+      ]);
+      const anyLiveSucceeded = liveResults.some((r) => r.status === "fulfilled");
+      if (anyLiveSucceeded) {
+        setLiveDataLoaded(true);
+        setError(null);
       }
-    })();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+      const unexpectedError = [scheduleResult, ...liveResults].find(
+        (r): r is PromiseRejectedResult =>
+          r.status === "rejected" && !(r.reason instanceof OfflineError) && navigator.onLine,
+      );
+      if (unexpectedError) {
+        setError((unexpectedError.reason as Error).message);
+      }
+      return anyLiveSucceeded;
+    } finally {
+      if (showSpinner) setLoading(false);
+    }
+  }, [fetchSchedule, fetchStats, fetchJobs, fetchCustomers, fetchTechnicians, fetchServiceTypes, fetchMaterials, fetchInvoices, fetchLookups]);
+
+  const retryLoad = useCallback(async (): Promise<boolean> => {
+    return loadAll(false);
+  }, [loadAll]);
+
+  // ── Initial load & reconnect ──
+
+  const didMountJobs = useRef(false);
+  const didMountCustomers = useRef(false);
+  const didMountInvoices = useRef(false);
+  const didMountSchedule = useRef(false);
 
   useEffect(() => {
+    void loadAll(true);
+    const onOnline = () => {
+      void loadAll(false);
+    };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [loadAll]);
+
+  useEffect(() => {
+    if (!didMountJobs.current) { didMountJobs.current = true; return; }
     fetchJobs(jobsPag, jobsSearch, jobsStatusFilter).catch((err) => setError((err as Error).message));
   }, [jobsPag.page, jobsSearch, jobsStatusFilter]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    if (!didMountCustomers.current) { didMountCustomers.current = true; return; }
     fetchCustomers(customersPag, customersSearch).catch((err) => setError((err as Error).message));
   }, [customersPag.page, customersSearch]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    if (!didMountInvoices.current) { didMountInvoices.current = true; return; }
     fetchInvoices(invoicesPag, invoicesStatusFilter).catch((err) => setError((err as Error).message));
   }, [invoicesPag.page, invoicesStatusFilter]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    if (!didMountSchedule.current) { didMountSchedule.current = true; return; }
     fetchSchedule(scheduleStart, scheduleEnd).catch((err) => setError((err as Error).message));
   }, [scheduleStart, scheduleEnd]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -414,6 +467,6 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
     selectedInvoice, selectInvoice, addInvoice, updateInvoice, deleteInvoice,
     scheduleJobs, scheduleStart, scheduleEnd, setScheduleRange,
     customerLookup, technicianLookup,
-    loading, error, setError,
+    loading, liveDataLoaded, scheduleError, retryLoad, error, setError,
   };
 }

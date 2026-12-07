@@ -1,12 +1,19 @@
 import { StatusBadge } from "./status-badge";
+import { OfflineUnavailable } from "./offline-unavailable";
+import { calendarDate } from "../calendar";
 import { useApp } from "../context";
+import { useConnectivity } from "../hooks/use-connectivity";
+import { isOfflineReadUnavailable } from "../offline";
 import { Briefcase, Users, CalendarCheck, DollarSign, Clock, CheckCircle, FileText, AlertCircle } from "lucide-preact";
 
 export function Dashboard() {
-  const { stats, navigate, jobs } = useApp();
+  const { stats, navigate, jobs, scheduleJobs, liveDataLoaded } = useApp();
+  const { readOnly } = useConnectivity();
+  const offlineUnavailable = isOfflineReadUnavailable(liveDataLoaded, readOnly);
 
-  const todayStr = new Date().toISOString().split("T")[0];
-  const todayJobs = jobs.filter((j) => j.scheduled_date === todayStr && j.status !== "cancelled");
+  const todayStr = calendarDate(new Date());
+  const sourceJobs = liveDataLoaded ? jobs : scheduleJobs;
+  const todayJobs = sourceJobs.filter((j) => j.scheduled_date === todayStr && j.status !== "cancelled");
 
   return (
     <div class="page">
@@ -14,7 +21,13 @@ export function Dashboard() {
         <h1>Dashboard</h1>
       </div>
 
-      <div class="stats-grid">
+      {offlineUnavailable ? (
+        <OfflineUnavailable
+          title="Dashboard"
+          description="Totals, customer counts, and revenue stay off-device. Your saved schedule and job packets are still available."
+        />
+      ) : (
+        <div class="stats-grid">
         <button class="stat-card" onClick={() => navigate("/jobs")}>
           <div class="stat-icon">
             <Briefcase size={20} />
@@ -90,6 +103,7 @@ export function Dashboard() {
           </button>
         )}
       </div>
+      )}
 
       {todayJobs.length > 0 && (
         <div class="section">

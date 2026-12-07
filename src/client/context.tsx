@@ -102,6 +102,9 @@ export interface AppContextValue {
   technicianLookup: TechnicianLookup[];
 
   loading: boolean;
+  liveDataLoaded: boolean;
+  scheduleError: string | null;
+  retryLoad: () => Promise<boolean>;
   error: string | null;
   setError: (msg: string | null) => void;
 }

@@ -1,10 +1,12 @@
 import { useState } from "preact/hooks";
 import { useApp } from "../context";
+import { useConnectivity } from "../hooks/use-connectivity";
+import { isOfflineReadUnavailable } from "../offline";
 import { JobRow } from "./job-row";
 import { CreateJob } from "./create-job";
+import { OfflineUnavailable } from "./offline-unavailable";
 import { Pagination } from "./pagination";
 import { Plus, Search } from "lucide-preact";
-import type { JobStatus } from "../types";
 
 const STATUSES: { value: string; label: string }[] = [
   { value: "", label: "All" },
@@ -18,15 +20,30 @@ const STATUSES: { value: string; label: string }[] = [
 export function JobList() {
   const {
     jobs, jobsPag, setJobsPage, jobsSearch, setJobsSearch,
-    jobsStatusFilter, setJobsStatusFilter, isAgent,
+    jobsStatusFilter, setJobsStatusFilter, isAgent, liveDataLoaded,
   } = useApp();
+  const { readOnly } = useConnectivity();
   const [showCreate, setShowCreate] = useState(false);
+
+  if (isOfflineReadUnavailable(liveDataLoaded, readOnly)) {
+    return (
+      <div class="page">
+        <div class="page-header">
+          <h1>Jobs</h1>
+        </div>
+        <OfflineUnavailable
+          title="Jobs"
+          description="The full jobs list stays off-device. Open Schedule to view this week's saved visits and job packets."
+        />
+      </div>
+    );
+  }
 
   return (
     <div class="page">
       <div class="page-header">
         <h1>Jobs</h1>
-        <button class="btn btn-primary" onClick={() => setShowCreate(true)}>
+        <button class="btn btn-primary" disabled={readOnly} onClick={() => setShowCreate(true)}>
           <Plus size={16} /> New Job
         </button>
       </div>

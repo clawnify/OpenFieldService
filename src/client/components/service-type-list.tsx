@@ -1,10 +1,14 @@
 import { useState } from "preact/hooks";
 import { useApp } from "../context";
+import { useConnectivity } from "../hooks/use-connectivity";
+import { isOfflineReadUnavailable } from "../offline";
 import { CreateServiceType } from "./create-service-type";
+import { OfflineUnavailable } from "./offline-unavailable";
 import { Plus, Trash2, Edit3 } from "lucide-preact";
 
 export function ServiceTypeList() {
-  const { serviceTypes, updateServiceType, deleteServiceType, isAgent } = useApp();
+  const { serviceTypes, updateServiceType, deleteServiceType, isAgent, liveDataLoaded } = useApp();
+  const { readOnly } = useConnectivity();
   const [showCreate, setShowCreate] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState({ name: "", description: "", default_duration: 60, default_price: 0, color: "#6b7280" });
@@ -25,11 +29,25 @@ export function ServiceTypeList() {
     setEditingId(null);
   };
 
+  if (isOfflineReadUnavailable(liveDataLoaded, readOnly)) {
+    return (
+      <div class="page">
+        <div class="page-header">
+          <h1>Service types</h1>
+        </div>
+        <OfflineUnavailable
+          title="Service types"
+          description="Service catalog settings stay off-device. Open Schedule to view saved visits and job packets."
+        />
+      </div>
+    );
+  }
+
   return (
     <div class="page">
       <div class="page-header">
         <h1>Service types</h1>
-        <button class="btn btn-primary" onClick={() => setShowCreate(true)}>
+        <button class="btn btn-primary" disabled={readOnly} onClick={() => setShowCreate(true)}>
           <Plus size={16} /> Add Service Type
         </button>
       </div>

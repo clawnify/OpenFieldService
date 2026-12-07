@@ -1,21 +1,39 @@
 import { useState } from "preact/hooks";
 import { useApp } from "../context";
+import { useConnectivity } from "../hooks/use-connectivity";
+import { isOfflineReadUnavailable } from "../offline";
 import { CreateCustomer } from "./create-customer";
+import { OfflineUnavailable } from "./offline-unavailable";
 import { Pagination } from "./pagination";
 import { Plus, Search, Trash2 } from "lucide-preact";
 
 export function CustomerList() {
   const {
     customers, customersPag, setCustomersPage, customersSearch, setCustomersSearch,
-    navigate, deleteCustomer, isAgent,
+    navigate, deleteCustomer, isAgent, liveDataLoaded,
   } = useApp();
+  const { readOnly } = useConnectivity();
   const [showCreate, setShowCreate] = useState(false);
+
+  if (isOfflineReadUnavailable(liveDataLoaded, readOnly)) {
+    return (
+      <div class="page">
+        <div class="page-header">
+          <h1>Customers</h1>
+        </div>
+        <OfflineUnavailable
+          title="Customers"
+          description="Customer records stay off-device. Open Schedule to view saved visits and job packets."
+        />
+      </div>
+    );
+  }
 
   return (
     <div class="page">
       <div class="page-header">
         <h1>Customers</h1>
-        <button class="btn btn-primary" onClick={() => setShowCreate(true)}>
+        <button class="btn btn-primary" disabled={readOnly} onClick={() => setShowCreate(true)}>
           <Plus size={16} /> New Customer
         </button>
       </div>

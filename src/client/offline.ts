@@ -12,6 +12,36 @@ export function isOfflineDataRequest(method: string, path: string): boolean {
   return pathname === "/api/schedule" || /^\/api\/jobs\/[^/]+$/.test(pathname);
 }
 
+export function shouldRedirectToScheduleOffline(pathname: string, isOffline: boolean): boolean {
+  if (!isOffline) return false;
+  const clean = pathname.replace(/^\/+|\/+$/g, "");
+  return clean === "" || clean === "dashboard";
+}
+
+export function isOfflineReadUnavailable(liveDataLoaded: boolean, isOfflineOrReadOnly: boolean): boolean {
+  return !liveDataLoaded && isOfflineOrReadOnly;
+}
+
+export function selectSchedulePrefetchIds(
+  jobs: ReadonlyArray<{ id: string; scheduled_date: string }>,
+  today: string,
+  maxCount = 20,
+): string[] {
+  if (maxCount <= 0) return [];
+  const todayIds: string[] = [];
+  const upcomingIds: string[] = [];
+  const pastIds: string[] = [];
+  const seen = new Set<string>();
+  for (const job of jobs) {
+    if (!job.id || seen.has(job.id)) continue;
+    seen.add(job.id);
+    if (job.scheduled_date === today) todayIds.push(job.id);
+    else if (job.scheduled_date > today) upcomingIds.push(job.id);
+    else pastIds.push(job.id);
+  }
+  return [...todayIds, ...upcomingIds, ...pastIds].slice(0, maxCount);
+}
+
 function requestFor(path: string): Request {
   return new Request(new URL(path, window.location.origin).toString(), { method: "GET" });
 }
@@ -73,25 +103,47 @@ export async function enableOfflineStorage(): Promise<void> {
   window.dispatchEvent(new Event(OFFLINE_STORAGE_CHANGE_EVENT));
 }
 
+let controllerListenerBound = false;
+
+function collectShellAssetUrls(): string[] {
+  const urls = new Set<string>(["/"]);
+  for (const entry of performance.getEntriesByType("resource")) {
+    const url = new URL(entry.name);
+    if (
+      url.origin === window.location.origin &&
+      !url.pathname.startsWith("/api/") &&
+      url.pathname !== "/service-worker.js"
+    ) {
+      urls.add(url.pathname + url.search);
+    }
+  }
+  return [...urls];
+}
+
+function sendShellAssets(worker: ServiceWorker | null | undefined): void {
+  if (!worker) return;
+  worker.postMessage({ type: "CACHE_APP_SHELL", urls: collectShellAssetUrls() });
+}
+
 export async function prepareOfflineSupport(): Promise<void> {
   if (!("serviceWorker" in navigator) || !("caches" in window)) return;
   const localHost = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
   if (window.location.protocol !== "https:" && !localHost) return;
 
+  if (!controllerListenerBound) {
+    controllerListenerBound = true;
+    // When a newly deployed SW activates mid-session and replaces an older
+    // shell cache, re-populate the new controller's SHELL_CACHE immediately
+    // with the active page's hashed JS/CSS assets.
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      sendShellAssets(navigator.serviceWorker.controller);
+    });
+  }
+
   try {
     const registration = await navigator.serviceWorker.register("/service-worker.js");
     const ready = await navigator.serviceWorker.ready;
-    const worker = ready.active || registration.active;
-    if (!worker) return;
-
-    const urls = new Set<string>(["/"]);
-    for (const entry of performance.getEntriesByType("resource")) {
-      const url = new URL(entry.name);
-      if (url.origin === window.location.origin && !url.pathname.startsWith("/api/")) {
-        urls.add(url.pathname + url.search);
-      }
-    }
-    worker.postMessage({ type: "CACHE_APP_SHELL", urls: [...urls] });
+    sendShellAssets(navigator.serviceWorker.controller || ready.active || registration.active);
   } catch {
     // Offline support is progressive enhancement; the online app still works.
   }
