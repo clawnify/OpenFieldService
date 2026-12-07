@@ -5,9 +5,12 @@ import {
   clearSavedFieldData,
   enableOfflineStorage,
   hasSavedFieldData,
+  isOfflineReadUnavailable,
   isOfflineStorageEnabled,
   isOfflineDataRequest,
   OFFLINE_STORAGE_CHANGE_EVENT,
+  selectSchedulePrefetchIds,
+  shouldRedirectToScheduleOffline,
 } from '../src/client/offline.ts';
 
 test('offline cache is limited to schedule reads and individual job packets', () => {
@@ -69,4 +72,42 @@ test('saved field data can be detected and cleared while online', async () => {
     if (originalCaches === undefined) Reflect.deleteProperty(globalThis, 'caches');
     else globalThis.caches = originalCaches;
   }
+});
+
+test('cold offline launches on root redirect to schedule without touching other routes', () => {
+  assert.equal(shouldRedirectToScheduleOffline('/', true), true);
+  assert.equal(shouldRedirectToScheduleOffline('/dashboard', true), true);
+  assert.equal(shouldRedirectToScheduleOffline('/dashboard/', true), true);
+  assert.equal(shouldRedirectToScheduleOffline('/', false), false);
+  assert.equal(shouldRedirectToScheduleOffline('/schedule', true), false);
+  assert.equal(shouldRedirectToScheduleOffline('/jobs', true), false);
+  assert.equal(shouldRedirectToScheduleOffline('/jobs/85bf2f27-6394-4df4-9054-1f15d0065ad1', true), false);
+  assert.equal(shouldRedirectToScheduleOffline('/customers', true), false);
+});
+
+test('offline unavailable state only applies when offline without live session data', () => {
+  assert.equal(isOfflineReadUnavailable(false, true), true);
+  assert.equal(isOfflineReadUnavailable(true, true), false);
+  assert.equal(isOfflineReadUnavailable(false, false), false);
+  assert.equal(isOfflineReadUnavailable(true, false), false);
+});
+
+test('schedule prefetch prioritizes today, then upcoming, then past, deduplicated and capped', () => {
+  const jobs = [
+    { id: 'past-1', scheduled_date: '2026-12-06' },
+    { id: 'future-1', scheduled_date: '2026-12-09' },
+    { id: 'today-1', scheduled_date: '2026-12-07' },
+    { id: 'today-1', scheduled_date: '2026-12-07' },
+    { id: 'today-2', scheduled_date: '2026-12-07' },
+    { id: 'future-2', scheduled_date: '2026-12-08' },
+  ];
+  assert.deepEqual(
+    selectSchedulePrefetchIds(jobs, '2026-12-07', 4),
+    ['today-1', 'today-2', 'future-1', 'future-2'],
+  );
+  assert.deepEqual(
+    selectSchedulePrefetchIds(jobs, '2026-12-07'),
+    ['today-1', 'today-2', 'future-1', 'future-2', 'past-1'],
+  );
+  assert.deepEqual(selectSchedulePrefetchIds(jobs, '2026-12-07', 0), []);
 });

@@ -6,11 +6,21 @@ import {
   isOfflineDataRequest,
 } from "./offline";
 
+export class OfflineError extends Error {
+  readonly kind: "read" | "write";
+
+  constructor(message: string, kind: "read" | "write") {
+    super(message);
+    this.name = "OfflineError";
+    this.kind = kind;
+  }
+}
+
 export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
   const upperMethod = method.toUpperCase();
   const canUseSavedData = isOfflineDataRequest(upperMethod, path);
   if (upperMethod !== "GET" && !navigator.onLine) {
-    throw new Error("You're offline. Changes require a connection and were not saved.");
+    throw new OfflineError("You're offline. Changes require a connection and were not saved.", "write");
   }
 
   const opts: RequestInit = { method, headers: {} };
@@ -24,16 +34,18 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
     r = await fetch(path, opts);
   } catch {
     if (!canUseSavedData) {
-      const message = upperMethod === "GET"
-        ? "Some data isn't available offline. Saved schedules and job packets still work."
-        : "Unable to reach the server. Changes were not saved.";
-      throw new Error(message);
+      if (upperMethod === "GET") {
+        announceOfflineData();
+        throw new OfflineError("Some data isn't available offline. Saved schedules and job packets still work.", "read");
+      }
+      throw new OfflineError("Unable to reach the server. Changes were not saved.", "write");
     }
     const cached = await getOfflineResponse(path);
     if (!cached) {
-      throw new Error(path.startsWith("/api/schedule")
+      announceOfflineData();
+      throw new OfflineError(path.startsWith("/api/schedule")
         ? "This schedule has not been saved for offline use yet. Open it once while connected."
-        : "This job is not available offline yet. Open it once while connected.");
+        : "This job is not available offline yet. Open it once while connected.", "read");
     }
     r = cached;
     usedSavedData = true;
@@ -49,9 +61,14 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
   } catch {
     throw new Error(`Server error: ${r.status} ${r.statusText}`);
   }
-  if (!r.ok) throw new Error((data as { error?: string }).error || "Request failed");
+  if (!r.ok) {
+    if (canUseSavedData && r.status === 503 && (usedSavedData || !navigator.onLine)) {
+      throw new OfflineError((data as { error?: string }).error || "Request failed", "read");
+    }
+    throw new Error((data as { error?: string }).error || "Request failed");
+  }
+  if (!usedSavedData) announceLiveData();
   if (responseForCache) {
-    announceLiveData();
     void cacheOfflineResponse(path, responseForCache).catch(() => undefined);
   }
   return data as T;

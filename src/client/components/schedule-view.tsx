@@ -3,12 +3,13 @@ import { useState } from "preact/hooks";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-preact";
 import { calendarDate, daysInRange, weekRange } from "../calendar";
 import { CreateJob } from "./create-job";
+import { OfflineUnavailable } from "./offline-unavailable";
 import { useConnectivity } from "../hooks/use-connectivity";
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export function ScheduleView() {
-  const { scheduleJobs, scheduleStart, scheduleEnd, setScheduleRange, navigate } = useApp();
+  const { scheduleJobs, scheduleStart, scheduleEnd, setScheduleRange, scheduleError, navigate } = useApp();
   const { readOnly } = useConnectivity();
   const [createDate, setCreateDate] = useState<string | null>(null);
 
@@ -48,6 +49,13 @@ export function ScheduleView() {
         </div>
       </div>
 
+      {scheduleError && scheduleJobs.length === 0 ? (
+        <OfflineUnavailable
+          title="Schedule"
+          description={scheduleError}
+          showScheduleAction={false}
+        />
+      ) : (
       <div class="schedule-grid">
         {days.map((day) => {
           const dayJobs = scheduleJobs.filter((j) => j.scheduled_date === day);
@@ -84,6 +92,7 @@ export function ScheduleView() {
           );
         })}
       </div>
+      )}
       {createDate !== null && <CreateJob initialDate={createDate} onClose={() => setCreateDate(null)} onCreated={(job) => {
         if (job.scheduled_date < scheduleStart || job.scheduled_date > scheduleEnd) {
           setScheduleRange(...weekRange(new Date(job.scheduled_date + "T00:00:00")));

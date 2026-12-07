@@ -1,5 +1,8 @@
 import { StatusBadge } from "./status-badge";
+import { OfflineUnavailable } from "./offline-unavailable";
 import { useApp } from "../context";
+import { useConnectivity } from "../hooks/use-connectivity";
+import { isOfflineReadUnavailable } from "../offline";
 import { Pagination } from "./pagination";
 import { Trash2 } from "lucide-preact";
 
@@ -15,8 +18,23 @@ const STATUSES: { value: string; label: string }[] = [
 export function InvoiceList() {
   const {
     invoices, invoicesPag, setInvoicesPage, invoicesStatusFilter, setInvoicesStatusFilter,
-    navigate, deleteInvoice, isAgent,
+    navigate, deleteInvoice, isAgent, liveDataLoaded,
   } = useApp();
+  const { readOnly } = useConnectivity();
+
+  if (isOfflineReadUnavailable(liveDataLoaded, readOnly)) {
+    return (
+      <div class="page">
+        <div class="page-header">
+          <h1>Invoices</h1>
+        </div>
+        <OfflineUnavailable
+          title="Invoices"
+          description="Billing and invoice records stay off-device. Open Schedule to view saved visits and job packets."
+        />
+      </div>
+    );
+  }
 
   return (
     <div class="page">

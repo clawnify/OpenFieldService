@@ -1,9 +1,13 @@
 import { useState } from "preact/hooks";
 import { useApp } from "../context";
+import { useConnectivity } from "../hooks/use-connectivity";
+import { isOfflineReadUnavailable } from "../offline";
+import { OfflineUnavailable } from "./offline-unavailable";
 import { Plus, Trash2, Edit3 } from "lucide-preact";
 
 export function MaterialList() {
-  const { materials, addMaterial, updateMaterial, deleteMaterial, isAgent, setError } = useApp();
+  const { materials, addMaterial, updateMaterial, deleteMaterial, isAgent, setError, liveDataLoaded } = useApp();
+  const { readOnly } = useConnectivity();
   const [showCreate, setShowCreate] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState({ name: "", unit: "", unit_cost: 0, in_stock: 0 });
@@ -26,11 +30,25 @@ export function MaterialList() {
     setShowCreate(false);
   };
 
+  if (isOfflineReadUnavailable(liveDataLoaded, readOnly)) {
+    return (
+      <div class="page">
+        <div class="page-header">
+          <h1>Materials & Inventory</h1>
+        </div>
+        <OfflineUnavailable
+          title="Materials"
+          description="Inventory records stay off-device. Open Schedule to view saved visits and job packets."
+        />
+      </div>
+    );
+  }
+
   return (
     <div class="page">
       <div class="page-header">
         <h1>Materials & Inventory</h1>
-        <button class="btn btn-primary" onClick={() => setShowCreate(true)}>
+        <button class="btn btn-primary" disabled={readOnly} onClick={() => setShowCreate(true)}>
           <Plus size={16} /> Add Material
         </button>
       </div>
