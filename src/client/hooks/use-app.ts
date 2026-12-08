@@ -1,7 +1,19 @@
 import { calendarDate, weekRange } from "../calendar";
-import { useState, useCallback, useEffect, useRef } from "preact/hooks";
+import { useState, useCallback, useEffect, useMemo, useRef } from "preact/hooks";
 import { api, OfflineError } from "../api";
-import { isOfflineStorageEnabled, selectSchedulePrefetchIds } from "../offline";
+import {
+  applyOutboxToJob,
+  applyOutboxToJobs,
+  enqueueOfflineMutation,
+  flushOfflineOutbox,
+  isOfflineOutboxSupported,
+  isOfflineStorageEnabled,
+  listOfflineMutations,
+  selectOfflinePrefetchIds,
+  selectSchedulePrefetchIds,
+  subscribeOfflineOutbox,
+  type QueuedMutation,
+} from "../offline";
 import type {
   Job, Customer, Technician, ServiceType, Material, Invoice, Stats, PaginatedState,
   CustomerLookup, TechnicianLookup, Priority,
@@ -50,6 +62,31 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
   const [customerLookup, setCustomerLookup] = useState<CustomerLookup[]>([]);
   const [technicianLookup, setTechnicianLookup] = useState<TechnicianLookup[]>([]);
 
+  // Offline mutation outbox overlay state
+  const [outboxMutations, setOutboxMutations] = useState<QueuedMutation[]>([]);
+  const prefetchedJobIdsRef = useRef<Set<string>>(new Set());
+  const selectedJobIdRef = useRef<string | null>(null);
+  selectedJobIdRef.current = selectedJob?.id ?? null;
+
+  const prefetchJobPackets = useCallback((ids: string[]) => {
+    if (!navigator.onLine || ids.length === 0) return;
+    void isOfflineStorageEnabled()
+      .then((enabled) => {
+        if (!enabled) return;
+        const fresh = ids.filter((id) => !prefetchedJobIdsRef.current.has(id));
+        if (fresh.length === 0) return;
+        for (const id of fresh) prefetchedJobIdsRef.current.add(id);
+        return Promise.allSettled(
+          fresh.map((id) =>
+            api<{ job: Job }>("GET", `/api/jobs/${id}`).catch(() => {
+              prefetchedJobIdsRef.current.delete(id);
+            }),
+          ),
+        );
+      })
+      .catch(() => undefined);
+  }, []);
+
   // ── Fetch helpers ──
 
   const fetchStats = useCallback(async () => {
@@ -64,7 +101,11 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
     const data = await api<{ jobs: Job[]; total: number }>("GET", `/api/jobs?${params}`);
     setJobs(data.jobs);
     setJobsPag((prev) => ({ ...prev, total: data.total }));
-  }, []);
+    if (pag.page === 1 && !search && !status && navigator.onLine) {
+      const today = calendarDate(new Date());
+      prefetchJobPackets(selectOfflinePrefetchIds([], data.jobs, today, 30));
+    }
+  }, [prefetchJobPackets]);
 
   const fetchCustomers = useCallback(async (pag: PaginatedState, search: string) => {
     const params = new URLSearchParams({ page: String(pag.page), limit: String(pag.limit) });
@@ -104,15 +145,7 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
       setScheduleError(null);
       const today = calendarDate(new Date());
       if (today >= start && today <= end && navigator.onLine) {
-        void isOfflineStorageEnabled()
-          .then((enabled) => {
-            if (!enabled) return;
-            const ids = selectSchedulePrefetchIds(data.jobs, today);
-            return Promise.allSettled(
-              ids.map((id) => api<{ job: Job }>("GET", `/api/jobs/${id}`)),
-            );
-          })
-          .catch(() => undefined);
+        prefetchJobPackets(selectSchedulePrefetchIds(data.jobs, today, 20));
       }
     } catch (err) {
       setScheduleError((err as Error).message);
@@ -121,12 +154,13 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
   }, []);
 
   const fetchLookups = useCallback(async () => {
-    const [c, t] = await Promise.all([
+    const [c, t] = await Promise.allSettled([
       api<{ customers: CustomerLookup[] }>("GET", "/api/customers/all"),
       api<{ technicians: TechnicianLookup[] }>("GET", "/api/technicians/all"),
     ]);
-    setCustomerLookup(c.customers);
-    setTechnicianLookup(t.technicians);
+    if (c.status === "fulfilled") setCustomerLookup(c.value.customers);
+    if (t.status === "fulfilled") setTechnicianLookup(t.value.technicians);
+    if (c.status === "rejected" && t.status === "rejected") throw t.reason;
   }, []);
 
   const jobsQueryRef = useRef({ pag: jobsPag, search: jobsSearch, status: jobsStatusFilter });
@@ -181,14 +215,49 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
   const didMountInvoices = useRef(false);
   const didMountSchedule = useRef(false);
 
+  const flushAndRefresh = useCallback(async () => {
+    if (!isOfflineOutboxSupported() || !navigator.onLine) return;
+    try {
+      const res = await flushOfflineOutbox();
+      if (res.synced > 0) {
+        await loadAll(false);
+        const openId = selectedJobIdRef.current;
+        if (openId) {
+          const detail = await api<{ job: Job }>("GET", `/api/jobs/${openId}`).catch(() => null);
+          if (detail) setSelectedJob(detail.job);
+        }
+      }
+    } catch {
+      // Flush errors are surfaced via the outbox subscription / OfflineBanner.
+    }
+  }, [loadAll]);
+
   useEffect(() => {
-    void loadAll(true);
+    let active = true;
+    const reloadOutbox = () => {
+      void listOfflineMutations()
+        .then((items) => {
+          if (active) setOutboxMutations(items);
+        })
+        .catch(() => {
+          if (active) setOutboxMutations([]);
+        });
+    };
+    const unsub = subscribeOfflineOutbox(reloadOutbox);
+    reloadOutbox();
+    void loadAll(true).then(() => {
+      if (navigator.onLine) void flushAndRefresh();
+    });
     const onOnline = () => {
-      void loadAll(false);
+      void flushAndRefresh().then(() => loadAll(false));
     };
     window.addEventListener("online", onOnline);
-    return () => window.removeEventListener("online", onOnline);
-  }, [loadAll]);
+    return () => {
+      active = false;
+      unsub();
+      window.removeEventListener("online", onOnline);
+    };
+  }, [loadAll, flushAndRefresh]);
 
   useEffect(() => {
     if (!didMountJobs.current) { didMountJobs.current = true; return; }
@@ -228,15 +297,71 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
     return job;
   }, [jobsPag, jobsSearch, jobsStatusFilter, scheduleStart, scheduleEnd, fetchJobs, fetchStats, fetchSchedule]);
 
+  const effectiveJobs = useMemo(
+    () => applyOutboxToJobs(jobs, outboxMutations, technicianLookup),
+    [jobs, outboxMutations, technicianLookup],
+  );
+
+  const effectiveScheduleJobs = useMemo(
+    () => applyOutboxToJobs(scheduleJobs, outboxMutations, technicianLookup),
+    [scheduleJobs, outboxMutations, technicianLookup],
+  );
+
+  const effectiveSelectedJob = useMemo(
+    () =>
+      selectedJob
+        ? applyOutboxToJob(selectedJob, outboxMutations, { technicians: technicianLookup, materials })
+        : null,
+    [selectedJob, outboxMutations, technicianLookup, materials],
+  );
+
+  const enqueueIfOffline = useCallback(
+    async (
+      input: {
+        method: "POST" | "PUT" | "PATCH" | "DELETE";
+        url: string;
+        body?: unknown;
+        entityKey: string;
+        label: string;
+      },
+      onlineRun: () => Promise<void>,
+    ) => {
+      if (!navigator.onLine && isOfflineOutboxSupported()) {
+        await enqueueOfflineMutation(input);
+        return;
+      }
+      try {
+        await onlineRun();
+      } catch (err) {
+        if (err instanceof OfflineError && isOfflineOutboxSupported()) {
+          await enqueueOfflineMutation(input);
+          return;
+        }
+        throw err;
+      }
+    },
+    [],
+  );
+
   const updateJob = useCallback(async (id: string, data: Partial<Job>) => {
-    await api("PUT", `/api/jobs/${id}`, data);
-    await fetchJobs(jobsPag, jobsSearch, jobsStatusFilter);
-    if (selectedJob && selectedJob.id === id) {
-      const res = await api<{ job: Job }>("GET", `/api/jobs/${id}`);
-      setSelectedJob(res.job);
-    }
-    await Promise.all([fetchStats(), fetchSchedule(scheduleStart, scheduleEnd)]);
-  }, [jobsPag, jobsSearch, jobsStatusFilter, selectedJob, scheduleStart, scheduleEnd, fetchJobs, fetchStats, fetchSchedule]);
+    const label = data.status
+      ? `Set job status to ${data.status.replace("_", " ")}`
+      : "technician_id" in data
+        ? "Update assigned technician"
+        : "Update job";
+    await enqueueIfOffline(
+      { method: "PUT", url: `/api/jobs/${id}`, body: data, entityKey: `job:${id}`, label },
+      async () => {
+        await api("PUT", `/api/jobs/${id}`, data);
+        await fetchJobs(jobsPag, jobsSearch, jobsStatusFilter);
+        if (selectedJob && selectedJob.id === id) {
+          const res = await api<{ job: Job }>("GET", `/api/jobs/${id}`);
+          setSelectedJob(res.job);
+        }
+        await Promise.all([fetchStats(), fetchSchedule(scheduleStart, scheduleEnd)]);
+      },
+    );
+  }, [enqueueIfOffline, jobsPag, jobsSearch, jobsStatusFilter, selectedJob, scheduleStart, scheduleEnd, fetchJobs, fetchStats, fetchSchedule]);
 
   const deleteJob = useCallback(async (id: string) => {
     await api("DELETE", `/api/jobs/${id}`);
@@ -253,10 +378,15 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
   }, []);
 
   const addJobNote = useCallback(async (jobId: string, content: string) => {
-    await api("POST", `/api/jobs/${jobId}/notes`, { content });
-    const res = await api<{ job: Job }>("GET", `/api/jobs/${jobId}`);
-    setSelectedJob(res.job);
-  }, []);
+    await enqueueIfOffline(
+      { method: "POST", url: `/api/jobs/${jobId}/notes`, body: { content }, entityKey: `job:${jobId}`, label: "Add job note" },
+      async () => {
+        await api("POST", `/api/jobs/${jobId}/notes`, { content });
+        const res = await api<{ job: Job }>("GET", `/api/jobs/${jobId}`);
+        setSelectedJob(res.job);
+      },
+    );
+  }, [enqueueIfOffline]);
 
   const deleteJobNote = useCallback(async (noteId: string) => {
     await api("DELETE", `/api/notes/${noteId}`);
@@ -269,18 +399,39 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
   // ── Checklist ──
 
   const addChecklistItem = useCallback(async (jobId: string, label: string) => {
-    await api("POST", `/api/jobs/${jobId}/checklist`, { label });
-    const res = await api<{ job: Job }>("GET", `/api/jobs/${jobId}`);
-    setSelectedJob(res.job);
-  }, []);
+    await enqueueIfOffline(
+      { method: "POST", url: `/api/jobs/${jobId}/checklist`, body: { label }, entityKey: `job:${jobId}`, label: `Add checklist item: ${label}` },
+      async () => {
+        await api("POST", `/api/jobs/${jobId}/checklist`, { label });
+        const res = await api<{ job: Job }>("GET", `/api/jobs/${jobId}`);
+        setSelectedJob(res.job);
+      },
+    );
+  }, [enqueueIfOffline]);
 
   const toggleChecklistItem = useCallback(async (itemId: string) => {
-    await api("PUT", `/api/checklist/${itemId}`);
-    if (selectedJob) {
-      const res = await api<{ job: Job }>("GET", `/api/jobs/${selectedJob.id}`);
-      setSelectedJob(res.job);
-    }
-  }, [selectedJob]);
+    if (itemId.startsWith("offline-")) return;
+    const job = effectiveSelectedJob;
+    const item = job?.checklist?.find((it) => it.id === itemId);
+    const nextChecked = item ? (item.checked ? 0 : 1) : undefined;
+    const body = nextChecked !== undefined ? { checked: nextChecked } : undefined;
+    await enqueueIfOffline(
+      {
+        method: "PUT",
+        url: `/api/checklist/${itemId}`,
+        ...(body ? { body } : {}),
+        entityKey: job ? `job:${job.id}` : `checklist:${itemId}`,
+        label: item ? `${nextChecked ? "Check" : "Uncheck"} "${item.label}"` : "Toggle checklist item",
+      },
+      async () => {
+        await api("PUT", `/api/checklist/${itemId}`, body);
+        if (selectedJob) {
+          const res = await api<{ job: Job }>("GET", `/api/jobs/${selectedJob.id}`);
+          setSelectedJob(res.job);
+        }
+      },
+    );
+  }, [enqueueIfOffline, effectiveSelectedJob, selectedJob]);
 
   const deleteChecklistItem = useCallback(async (itemId: string) => {
     await api("DELETE", `/api/checklist/${itemId}`);
@@ -293,10 +444,22 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
   // ── Job Materials ──
 
   const addJobMaterial = useCallback(async (jobId: string, materialId: string, quantity: number) => {
-    await api("POST", `/api/jobs/${jobId}/materials`, { material_id: materialId, quantity });
-    const res = await api<{ job: Job }>("GET", `/api/jobs/${jobId}`);
-    setSelectedJob(res.job);
-  }, []);
+    const matName = materials.find((m) => m.id === materialId)?.name || "material";
+    await enqueueIfOffline(
+      {
+        method: "POST",
+        url: `/api/jobs/${jobId}/materials`,
+        body: { material_id: materialId, quantity },
+        entityKey: `job:${jobId}`,
+        label: `Add ${quantity} x ${matName}`,
+      },
+      async () => {
+        await api("POST", `/api/jobs/${jobId}/materials`, { material_id: materialId, quantity });
+        const res = await api<{ job: Job }>("GET", `/api/jobs/${jobId}`);
+        setSelectedJob(res.job);
+      },
+    );
+  }, [enqueueIfOffline, materials]);
 
   const deleteJobMaterial = useCallback(async (id: string) => {
     await api("DELETE", `/api/job-materials/${id}`);
@@ -452,9 +615,9 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
 
   return {
     navigate, isAgent, stats,
-    jobs, jobsPag, setJobsPage, jobsSearch, setJobsSearch, jobsStatusFilter, setJobsStatusFilter,
+    jobs: effectiveJobs, jobsPag, setJobsPage, jobsSearch, setJobsSearch, jobsStatusFilter, setJobsStatusFilter,
     addJob, updateJob, deleteJob,
-    selectedJob, selectJob, addJobNote, deleteJobNote,
+    selectedJob: effectiveSelectedJob, selectJob, addJobNote, deleteJobNote,
     addChecklistItem, toggleChecklistItem, deleteChecklistItem,
     addJobMaterial, deleteJobMaterial, createInvoiceFromJob,
     customers, customersPag, setCustomersPage, customersSearch, setCustomersSearch,
@@ -465,7 +628,7 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
     materials, addMaterial, updateMaterial, deleteMaterial,
     invoices, invoicesPag, setInvoicesPage, invoicesStatusFilter, setInvoicesStatusFilter,
     selectedInvoice, selectInvoice, addInvoice, updateInvoice, deleteInvoice,
-    scheduleJobs, scheduleStart, scheduleEnd, setScheduleRange,
+    scheduleJobs: effectiveScheduleJobs, scheduleStart, scheduleEnd, setScheduleRange,
     customerLookup, technicianLookup,
     loading, liveDataLoaded, scheduleError, retryLoad, error, setError,
   };

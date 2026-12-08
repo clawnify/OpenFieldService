@@ -15,7 +15,8 @@ export function JobDetail() {
     addChecklistItem, toggleChecklistItem, deleteChecklistItem,
     addJobMaterial, deleteJobMaterial, materials, createInvoiceFromJob,
   } = useApp();
-  const { readOnly } = useConnectivity();
+  const { readOnly, canEditOffline } = useConnectivity();
+  const editDisabled = readOnly && !canEditOffline;
   const [noteText, setNoteText] = useState("");
   const [checklistText, setChecklistText] = useState("");
   const [showAddMaterial, setShowAddMaterial] = useState(false);
@@ -161,7 +162,11 @@ export function JobDetail() {
             <div class="checklist-list">
               {(job.checklist || []).map((item) => (
                 <div key={item.id} class="checklist-item">
-                  <button class="checklist-toggle" disabled={readOnly} onClick={() => toggleChecklistItem(item.id)}>
+                  <button
+                    class="checklist-toggle"
+                    disabled={editDisabled || item.id.startsWith("offline-")}
+                    onClick={() => toggleChecklistItem(item.id)}
+                  >
                     {item.checked ? <CheckSquare size={16} color="var(--success)" /> : <Square size={16} />}
                   </button>
                   <span class={item.checked ? "checklist-done" : ""}>{item.label}</span>
@@ -176,13 +181,13 @@ export function JobDetail() {
             <div class="note-input-row">
               <input
                 type="text"
-                disabled={readOnly}
+                disabled={editDisabled}
                 value={checklistText}
                 onInput={(e) => setChecklistText((e.target as HTMLInputElement).value)}
                 placeholder="Add checklist item..."
                 onKeyDown={(e) => e.key === "Enter" && handleAddChecklist()}
               />
-              <button class="btn btn-sm" disabled={readOnly} onClick={handleAddChecklist}>
+              <button class="btn btn-sm" disabled={editDisabled} onClick={handleAddChecklist}>
                 <Plus size={14} />
               </button>
             </div>
@@ -215,18 +220,18 @@ export function JobDetail() {
             )}
             {showAddMaterial ? (
               <div class="note-input-row">
-                <select disabled={readOnly} value={materialId} onChange={(e) => setMaterialId((e.target as HTMLSelectElement).value)} style={{ flex: 2 }}>
+                <select disabled={editDisabled} value={materialId} onChange={(e) => setMaterialId((e.target as HTMLSelectElement).value)} style={{ flex: 2 }}>
                   <option value="">Select material...</option>
                   {materials.map((m) => (
                     <option key={m.id} value={m.id}>{m.name} (${m.unit_cost}/{m.unit})</option>
                   ))}
                 </select>
-                <input type="number" disabled={readOnly} value={materialQty} onInput={(e) => setMaterialQty((e.target as HTMLInputElement).value)} style={{ width: 70 }} min="0.1" step="0.1" />
-                <button class="btn btn-sm" disabled={readOnly} onClick={handleAddMaterial}>Add</button>
+                <input type="number" disabled={editDisabled} value={materialQty} onInput={(e) => setMaterialQty((e.target as HTMLInputElement).value)} style={{ width: 70 }} min="0.1" step="0.1" />
+                <button class="btn btn-sm" disabled={editDisabled} onClick={handleAddMaterial}>Add</button>
                 <button class="btn btn-sm" onClick={() => setShowAddMaterial(false)}>Cancel</button>
               </div>
             ) : (
-              <button class="btn btn-sm" disabled={readOnly} onClick={() => setShowAddMaterial(true)}>
+              <button class="btn btn-sm" disabled={editDisabled} onClick={() => setShowAddMaterial(true)}>
                 <Plus size={14} /> Add Material
               </button>
             )}
@@ -238,13 +243,13 @@ export function JobDetail() {
             <div class="note-input-row">
               <input
                 type="text"
-                disabled={readOnly}
+                disabled={editDisabled}
                 value={noteText}
                 onInput={(e) => setNoteText((e.target as HTMLInputElement).value)}
                 placeholder="Add a note..."
                 onKeyDown={(e) => e.key === "Enter" && handleAddNote()}
               />
-              <button class="btn btn-sm" disabled={readOnly} onClick={handleAddNote}>
+              <button class="btn btn-sm" disabled={editDisabled} onClick={handleAddNote}>
                 <Send size={14} />
               </button>
             </div>
@@ -273,7 +278,7 @@ export function JobDetail() {
               {ALL_STATUSES.map((s) => (
                 <button
                   key={s}
-                  disabled={readOnly}
+                  disabled={editDisabled}
                   class={`status-btn ${job.status === s ? "active" : ""}`}
                   onClick={() => handleStatusChange(s)}
                 >
@@ -286,7 +291,7 @@ export function JobDetail() {
           <div class="detail-sidebar-section">
             <h4>Assign Technician</h4>
             <select
-              disabled={readOnly}
+              disabled={editDisabled}
               value={job.technician_id || ""}
               onChange={(e) => {
                 const val = (e.target as HTMLSelectElement).value;

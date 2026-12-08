@@ -25,7 +25,7 @@ export function JobList() {
   const { readOnly } = useConnectivity();
   const [showCreate, setShowCreate] = useState(false);
 
-  if (isOfflineReadUnavailable(liveDataLoaded, readOnly)) {
+  if (isOfflineReadUnavailable(liveDataLoaded || jobs.length > 0, readOnly)) {
     return (
       <div class="page">
         <div class="page-header">
@@ -33,7 +33,7 @@ export function JobList() {
         </div>
         <OfflineUnavailable
           title="Jobs"
-          description="The full jobs list stays off-device. Open Schedule to view this week's saved visits and job packets."
+          description="No saved jobs are on this device yet. Open the app once while connected to save your jobs for offline use."
         />
       </div>
     );
