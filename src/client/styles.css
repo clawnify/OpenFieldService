@@ -159,13 +159,13 @@ body {
   justify-content: space-between;
   min-height: var(--header-height);
   margin: 0 calc(-1 * var(--gutter)) 24px;
-  padding: 12px var(--gutter);
+  padding: 0 16px;
   border-bottom: 1px solid var(--border);
   gap: 12px;
 }
 
 .page-header h1 {
-  font-size: 22px;
+  font-size: 14px;
   font-weight: 600;
 }
 
