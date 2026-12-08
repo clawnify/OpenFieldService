@@ -32,6 +32,13 @@ export {
 export const OFFLINE_DATA_EVENT = "openfieldservice:offline-data";
 export const LIVE_DATA_EVENT = "openfieldservice:live-data";
 export const OFFLINE_STORAGE_CHANGE_EVENT = "openfieldservice:offline-storage-change";
+export const OFFLINE_SYNC_COMPLETE_EVENT = "openfieldservice:offline-sync-complete";
+
+export function announceOfflineSyncResult(result: FlushOutboxResult): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(OFFLINE_SYNC_COMPLETE_EVENT, { detail: result }));
+  }
+}
 
 const DATA_CACHE = "openfieldservice-data-v1";
 const DISABLED_CACHE = "openfieldservice-data-disabled-v1";
@@ -120,6 +127,8 @@ export function applyOutboxToJob(
   };
 
   for (const m of relevant) {
+    // Stop overlaying once a mutation for this job failed so rejected changes don't look applied.
+    if (m.status === "failed") break;
     const body = (m.body && typeof m.body === "object" ? m.body : {}) as Record<string, unknown>;
     if (m.method === "PUT" && m.url === `/api/jobs/${job.id}`) {
       if (typeof body.status === "string") {

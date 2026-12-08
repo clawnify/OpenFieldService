@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
 import {
+  announceOfflineSyncResult,
   discardOfflineMutation,
   flushOfflineOutbox,
   hasSavedFieldData,
@@ -10,8 +11,10 @@ import {
   LIVE_DATA_EVENT,
   OFFLINE_DATA_EVENT,
   OFFLINE_STORAGE_CHANGE_EVENT,
+  OFFLINE_SYNC_COMPLETE_EVENT,
   retryOfflineMutation,
   subscribeOfflineOutbox,
+  type FlushOutboxResult,
   type QueuedMutation,
 } from "../offline";
 
@@ -38,6 +41,7 @@ export function useConnectivity() {
     try {
       const res = await flushOfflineOutbox();
       setSyncAuthError(res.authFailed);
+      announceOfflineSyncResult(res);
       refreshOutbox();
       return res;
     } finally {
@@ -84,11 +88,18 @@ export function useConnectivity() {
       if (!active) return;
       refreshOutbox();
     });
+    const onSyncComplete = (ev: Event) => {
+      if (!active) return;
+      const detail = (ev as CustomEvent<FlushOutboxResult>).detail;
+      if (detail) setSyncAuthError(Boolean(detail.authFailed));
+      refreshOutbox();
+    };
     window.addEventListener("online", wentOnline);
     window.addEventListener("offline", wentOffline);
     window.addEventListener(OFFLINE_DATA_EVENT, usedSavedData);
     window.addEventListener(LIVE_DATA_EVENT, receivedLiveData);
     window.addEventListener(OFFLINE_STORAGE_CHANGE_EVENT, offlineStorageChanged);
+    window.addEventListener(OFFLINE_SYNC_COMPLETE_EVENT, onSyncComplete);
     offlineStorageChanged();
     refreshOutbox();
     return () => {
@@ -99,6 +110,7 @@ export function useConnectivity() {
       window.removeEventListener(OFFLINE_DATA_EVENT, usedSavedData);
       window.removeEventListener(LIVE_DATA_EVENT, receivedLiveData);
       window.removeEventListener(OFFLINE_STORAGE_CHANGE_EVENT, offlineStorageChanged);
+      window.removeEventListener(OFFLINE_SYNC_COMPLETE_EVENT, onSyncComplete);
     };
   }, [refreshOutbox]);
 

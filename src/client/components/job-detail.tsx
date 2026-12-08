@@ -171,7 +171,7 @@ export function JobDetail() {
                   </button>
                   <span class={item.checked ? "checklist-done" : ""}>{item.label}</span>
                   {isAgent && (
-                    <button class="btn-icon danger" disabled={readOnly} onClick={() => deleteChecklistItem(item.id)}>
+                    <button class="btn-icon danger" disabled={readOnly || item.id.startsWith("offline-")} onClick={() => deleteChecklistItem(item.id)}>
                       <X size={12} />
                     </button>
                   )}
@@ -210,7 +210,7 @@ export function JobDetail() {
                         <td>${jm.unit_cost.toFixed(2)}</td>
                         <td class="text-bold">${(jm.quantity * jm.unit_cost).toFixed(2)}</td>
                         {isAgent && (
-                          <td><button class="btn-icon danger" disabled={readOnly} onClick={() => deleteJobMaterial(jm.id)}><Trash2 size={12} /></button></td>
+                          <td><button class="btn-icon danger" disabled={readOnly || jm.id.startsWith("offline-")} onClick={() => deleteJobMaterial(jm.id)}><Trash2 size={12} /></button></td>
                         )}
                       </tr>
                     ))}
@@ -260,7 +260,7 @@ export function JobDetail() {
                   <div class="note-meta">
                     <span>{new Date(note.created_at).toLocaleString()}</span>
                     {isAgent && (
-                      <button class="btn-icon danger" disabled={readOnly} onClick={() => deleteJobNote(note.id)}>
+                      <button class="btn-icon danger" disabled={readOnly || note.id.startsWith("offline-")} onClick={() => deleteJobNote(note.id)}>
                         <Trash2 size={12} />
                       </button>
                     )}
