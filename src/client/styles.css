@@ -159,7 +159,7 @@ body {
   justify-content: space-between;
   min-height: var(--header-height);
   margin: 0 calc(-1 * var(--gutter)) 24px;
-  padding: 0 16px;
+  padding: 0 var(--gutter);
   border-bottom: 1px solid var(--border);
   gap: 12px;
 }
