@@ -10,6 +10,16 @@ const app = createApp<Env>({
   version: "1.0.0",
   description:
     "Field service scheduling and business management with customers, technicians, service types, and job tracking.",
+  offline: {
+    routes: [
+      "/api/schedule",
+      "/api/jobs",
+      "/api/jobs/:id",
+      "/api/materials",
+      "/api/technicians/all",
+      "/api/stats",
+    ],
+  },
 });
 
 let uuidReady = false;
@@ -1050,7 +1060,19 @@ app.openapi(addChecklistItem, async (c) => {
 const toggleChecklistItem = createRoute({
   method: "put",
   path: "/api/checklist/{id}",
-  request: { params: IdParam },
+  request: {
+    params: IdParam,
+    body: {
+      required: false,
+      content: {
+        "application/json": {
+          schema: z.object({
+            checked: z.union([z.boolean(), z.number().int().min(0).max(1)]).optional(),
+          }),
+        },
+      },
+    },
+  },
   responses: {
     200: { description: "Toggled", content: { "application/json": { schema: OkSchema } } },
   },
@@ -1058,7 +1080,20 @@ const toggleChecklistItem = createRoute({
 
 app.openapi(toggleChecklistItem, async (c) => {
   const { id } = c.req.valid("param");
-  await run("UPDATE job_checklist SET checked = CASE WHEN checked = 0 THEN 1 ELSE 0 END WHERE id = ?", [id]);
+  let explicitChecked: number | null = null;
+  try {
+    const raw = await c.req.json<{ checked?: boolean | number }>();
+    if (raw && typeof raw === "object" && raw.checked !== undefined) {
+      explicitChecked = raw.checked ? 1 : 0;
+    }
+  } catch {
+    // Empty body falls back to toggling current state.
+  }
+  if (explicitChecked !== null) {
+    await run("UPDATE job_checklist SET checked = ? WHERE id = ?", [explicitChecked, id]);
+  } else {
+    await run("UPDATE job_checklist SET checked = CASE WHEN checked = 0 THEN 1 ELSE 0 END WHERE id = ?", [id]);
+  }
   return c.json({ ok: true }, 200);
 });
 

@@ -13,6 +13,10 @@ export default defineConfig({
         target: "http://localhost:8787",
         changeOrigin: true,
       },
+      "/service-worker.js": {
+        target: "http://localhost:8787",
+        changeOrigin: true,
+      },
     },
   },
 });

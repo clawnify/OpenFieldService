@@ -51,7 +51,12 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
     usedSavedData = true;
   }
 
-  if (r.headers.get("X-OpenFieldService-Offline") === "true") usedSavedData = true;
+  if (
+    r.headers.get("X-Clawnify-Offline") === "true" ||
+    r.headers.get("X-OpenFieldService-Offline") === "true"
+  ) {
+    usedSavedData = true;
+  }
   if (usedSavedData) announceOfflineData();
   const responseForCache = canUseSavedData && !usedSavedData ? r.clone() : null;
   const text = await r.text();
