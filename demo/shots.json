@@ -24,6 +24,45 @@
       ]
     },
     {
+      "name": "equipment",
+      "caption": "A unit's equipment record: serial number, warranty, site and every job done on it.",
+      "path": "/assets/00000000-0000-4000-8000-000000000071",
+      "wait_gone": "Loading..."
+    },
+    {
+      "name": "equipment-schedule-job",
+      "caption": "Book a repair from the equipment record: the customer and the unit are already selected.",
+      "path": "/assets/00000000-0000-4000-8000-000000000071",
+      "wait_gone": "Loading...",
+      "steps": [
+        { "click": { "text": "Schedule job", "selector": "button" } }
+      ],
+      "clip": { "selector": "dialog[aria-label=\"New job\"]" }
+    },
+    {
+      "name": "job-repair",
+      "caption": "A repair in progress: the unit it is on, the checklist and the materials used.",
+      "path": "/jobs/00000000-0000-4000-8000-000000000034",
+      "wait_gone": "Loading...",
+      "page": { "width": 1440, "height": 1600 }
+    },
+    {
+      "name": "job-checklist",
+      "caption": "The job's checklist, ticked off on site.",
+      "path": "/jobs/00000000-0000-4000-8000-000000000034",
+      "wait_gone": "Loading...",
+      "page": { "width": 1440, "height": 1600 },
+      "clip": { "text": "Checklist", "selector": "h3", "closest": "div" }
+    },
+    {
+      "name": "job-materials",
+      "caption": "Materials used on the job, each with its quantity and cost.",
+      "path": "/jobs/00000000-0000-4000-8000-000000000034",
+      "wait_gone": "Loading...",
+      "page": { "width": 1440, "height": 1600 },
+      "clip": { "text": "Materials Used", "selector": "h3", "closest": "div" }
+    },
+    {
       "name": "job-to-invoice-video",
       "caption": "Open today's first job from the schedule, start it, complete it, and turn it into an invoice.",
       "alt": "A recording of the field service app: the cursor opens the Schedule, clicks the Juniper House job, sets its status to In Progress and then Completed, and clicks Create Invoice, which opens the invoice list with a $125 draft invoice for the job.",
