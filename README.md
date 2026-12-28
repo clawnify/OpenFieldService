@@ -374,3 +374,4 @@ Running this app outside Clawnify? There is no sign-in in the code, so put your 
 ## License
 
 [MIT](LICENSE)
+Deployment trigger for arabic-interface.
