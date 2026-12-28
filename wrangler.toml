@@ -1,9 +1,10 @@
-name = "open-fieldservice"
+
+name = "open-fieldservice-staging"
 main = "src/server/index.ts"
 compatibility_date = "2025-04-01"
 compatibility_flags = ["nodejs_compat"]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "open-fieldservice-db"
-database_id = "local"
+database_name = "ahli-staging-db"
+database_id = "de5bb6fd-7dd2-4fb4-a234-a191bc841af9"
