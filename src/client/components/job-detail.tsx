@@ -4,6 +4,7 @@ import { JobEquipment } from "./asset-picker";
 import { StatusBadge, PriorityBadge } from "./status-badge";
 import { ArrowLeft, Trash2, Send, MapPin, Clock, DollarSign, User, Wrench, Plus, X, CheckSquare, Square, Package, FileText } from "lucide-preact";
 import type { JobStatus } from "../types";
+import { displayLabel, unitLabel, serviceTypeLabel, materialLabel } from "../labels";
 import { useConnectivity } from "../hooks/use-connectivity";
 
 const ALL_STATUSES: JobStatus[] = ["scheduled", "confirmed", "in_progress", "completed", "cancelled"];
@@ -51,14 +52,14 @@ export function JobDetail() {
     <div class="page">
       <div class="page-header">
         <button class="btn btn-back" onClick={() => navigate("/jobs")}>
-          <ArrowLeft size={16} /> Back
+          <ArrowLeft size={16} /> رجوع
         </button>
         <div class="page-header-right">
           <button class="btn btn-primary" disabled={readOnly} onClick={() => createInvoiceFromJob(job.id)}>
-            <FileText size={14} /> Create Invoice
+            <FileText size={14} /> إنشاء فاتورة
           </button>
           <button class="btn btn-danger" disabled={readOnly} onClick={() => deleteJob(job.id)}>
-            <Trash2 size={14} /> Delete
+            <Trash2 size={14} /> حذف
           </button>
         </div>
       </div>
@@ -74,53 +75,53 @@ export function JobDetail() {
           <div class="detail-meta-grid">
             <div class="detail-meta-item">
               <User size={14} />
-              <span class="detail-meta-label">Customer</span>
+              <span class="detail-meta-label">العميل</span>
               <span>{job.customer_name || "—"}</span>
               {job.customer_phone && <span class="text-muted">{job.customer_phone}</span>}
             </div>
             <div class="detail-meta-item">
               <MapPin size={14} />
-              <span class="detail-meta-label">Address</span>
+              <span class="detail-meta-label">العنوان</span>
               <span>{job.address || "—"}</span>
             </div>
             <div class="detail-meta-item">
               <Clock size={14} />
-              <span class="detail-meta-label">Scheduled</span>
-              <span>{job.scheduled_date} at {job.scheduled_time}</span>
-              <span class="text-muted">{job.duration} min</span>
+              <span class="detail-meta-label">موعد التنفيذ</span>
+              <span>{job.scheduled_date} في {job.scheduled_time}</span>
+              <span class="text-muted">{job.duration} دقيقة</span>
             </div>
             <div class="detail-meta-item">
               <DollarSign size={14} />
-              <span class="detail-meta-label">Price</span>
+              <span class="detail-meta-label">السعر</span>
               <span>${job.price.toFixed(2)}</span>
             </div>
             {job.service_type_name && (
               <div class="detail-meta-item">
                 <Wrench size={14} />
-                <span class="detail-meta-label">Service</span>
+                <span class="detail-meta-label">الخدمة</span>
                 <span class="service-pill" style={{ borderColor: job.service_type_color || "var(--text-muted)" }}>
                   <span class="service-dot" style={{ background: job.service_type_color || "var(--text-muted)" }} />
-                  {job.service_type_name}
+                  {serviceTypeLabel(job.service_type_name)}
                 </span>
               </div>
             )}
             <div class="detail-meta-item">
               <User size={14} />
-              <span class="detail-meta-label">Technician</span>
+              <span class="detail-meta-label">الفني</span>
               {job.technician_name ? (
                 <span class="tech-pill" style={{ borderColor: job.technician_color || "var(--text-muted)" }}>
                   <span class="tech-dot" style={{ background: job.technician_color || "var(--text-muted)" }} />
                   {job.technician_name}
                 </span>
               ) : (
-                <span class="text-muted">Unassigned</span>
+                <span class="text-muted">غير معيّن</span>
               )}
             </div>
           </div>
 
           <section class="customer-context" aria-labelledby="customer-context-heading">
             <div class="customer-context-heading">
-              <h3 id="customer-context-heading">Customer history</h3>
+              <h3 id="customer-context-heading">سجل العميل</h3>
               <button class="btn btn-sm" disabled={readOnly} onClick={() => navigate(`/customers/${job.customer_id}`)}>
                 Open customer
               </button>
@@ -128,7 +129,7 @@ export function JobDetail() {
             <div class="customer-context-grid">
               <div class="customer-context-item">
                 <strong>{job.customer_job_count ?? 1}</strong>
-                <span>Lifetime jobs</span>
+                <span>إجمالي طلبات العميل</span>
               </div>
               <div class="customer-context-item">
                 {job.customer_last_service_id ? (
@@ -136,20 +137,20 @@ export function JobDetail() {
                     {job.customer_last_service_identifier} · {job.customer_last_service_date}
                   </button>
                 ) : (
-                  <strong>None yet</strong>
+                  <strong>لا يوجد بعد</strong>
                 )}
-                <span>Last completed service</span>
+                <span>آخر خدمة مكتملة</span>
               </div>
               <div class="customer-context-item">
                 <strong>${(job.customer_lifetime_revenue ?? 0).toFixed(2)}</strong>
-                <span>Paid invoice revenue</span>
+                <span>إيرادات الفواتير المسددة</span>
               </div>
             </div>
           </section>
 
           {job.notes && (
             <div class="detail-section">
-              <h3>Notes</h3>
+              <h3>ملاحظات</h3>
               <p class="detail-notes">{job.notes}</p>
             </div>
           )}
@@ -158,7 +159,7 @@ export function JobDetail() {
 
           {/* Checklist */}
           <div class="detail-section">
-            <h3><CheckSquare size={16} style={{ verticalAlign: "text-bottom" }} /> Checklist</h3>
+            <h3><CheckSquare size={16} style={{ verticalAlign: "text-bottom" }} /> قائمة التحقق</h3>
             <div class="checklist-list">
               {(job.checklist || []).map((item) => (
                 <div key={item.id} class="checklist-item">
@@ -184,7 +185,7 @@ export function JobDetail() {
                 disabled={editDisabled}
                 value={checklistText}
                 onInput={(e) => setChecklistText((e.target as HTMLInputElement).value)}
-                placeholder="Add checklist item..."
+                placeholder="أضف بنداً إلى قائمة التحقق…"
                 onKeyDown={(e) => e.key === "Enter" && handleAddChecklist()}
               />
               <button class="btn btn-sm" disabled={editDisabled} onClick={handleAddChecklist}>
@@ -195,18 +196,18 @@ export function JobDetail() {
 
           {/* Materials Used */}
           <div class="detail-section">
-            <h3><Package size={16} style={{ verticalAlign: "text-bottom" }} /> Materials Used</h3>
+            <h3><Package size={16} style={{ verticalAlign: "text-bottom" }} /> المواد المستخدمة</h3>
             {(job.job_materials || []).length > 0 && (
               <div class="table-scroll" style={{ marginBottom: 12 }}>
                 <table class="table">
                   <thead>
-                    <tr><th>Material</th><th>Qty</th><th>Unit Cost</th><th>Total</th>{isAgent && <th></th>}</tr>
+                    <tr><th>المادة</th><th>الكمية</th><th>تكلفة الوحدة</th><th>الإجمالي</th>{isAgent && <th></th>}</tr>
                   </thead>
                   <tbody>
                     {(job.job_materials || []).map((jm) => (
                       <tr key={jm.id} class="table-row">
-                        <td>{jm.material_name || "—"}</td>
-                        <td>{jm.quantity} {jm.material_unit}</td>
+                        <td>{materialLabel(jm.material_name) || "—"}</td>
+                        <td>{jm.quantity} {unitLabel(jm.material_unit)}</td>
                         <td>${jm.unit_cost.toFixed(2)}</td>
                         <td class="text-bold">${(jm.quantity * jm.unit_cost).toFixed(2)}</td>
                         {isAgent && (
@@ -221,32 +222,32 @@ export function JobDetail() {
             {showAddMaterial ? (
               <div class="note-input-row">
                 <select disabled={editDisabled} value={materialId} onChange={(e) => setMaterialId((e.target as HTMLSelectElement).value)} style={{ flex: 2 }}>
-                  <option value="">Select material...</option>
+                  <option value="">اختر مادة…</option>
                   {materials.map((m) => (
-                    <option key={m.id} value={m.id}>{m.name} (${m.unit_cost}/{m.unit})</option>
+                    <option key={m.id} value={m.id}>{materialLabel(m.name)} (${m.unit_cost}/{unitLabel(m.unit)})</option>
                   ))}
                 </select>
                 <input type="number" disabled={editDisabled} value={materialQty} onInput={(e) => setMaterialQty((e.target as HTMLInputElement).value)} style={{ width: 70 }} min="0.1" step="0.1" />
-                <button class="btn btn-sm" disabled={editDisabled} onClick={handleAddMaterial}>Add</button>
-                <button class="btn btn-sm" onClick={() => setShowAddMaterial(false)}>Cancel</button>
+                <button class="btn btn-sm" disabled={editDisabled} onClick={handleAddMaterial}>إضافة</button>
+                <button class="btn btn-sm" onClick={() => setShowAddMaterial(false)}>إلغاء</button>
               </div>
             ) : (
               <button class="btn btn-sm" disabled={editDisabled} onClick={() => setShowAddMaterial(true)}>
-                <Plus size={14} /> Add Material
+                <Plus size={14} /> إضافة مادة
               </button>
             )}
           </div>
 
           {/* Activity / Notes */}
           <div class="detail-section">
-            <h3>Activity</h3>
+            <h3>النشاط</h3>
             <div class="note-input-row">
               <input
                 type="text"
                 disabled={editDisabled}
                 value={noteText}
                 onInput={(e) => setNoteText((e.target as HTMLInputElement).value)}
-                placeholder="Add a note..."
+                placeholder="أضف ملاحظة…"
                 onKeyDown={(e) => e.key === "Enter" && handleAddNote()}
               />
               <button class="btn btn-sm" disabled={editDisabled} onClick={handleAddNote}>
@@ -258,7 +259,7 @@ export function JobDetail() {
                 <div key={note.id} class="note-item">
                   <div class="note-content">{note.content}</div>
                   <div class="note-meta">
-                    <span>{new Date(note.created_at).toLocaleString()}</span>
+                    <span>{new Date(note.created_at).toLocaleString("ar-SY-u-nu-latn")}</span>
                     {isAgent && (
                       <button class="btn-icon danger" disabled={readOnly || note.id.startsWith("offline-")} onClick={() => deleteJobNote(note.id)}>
                         <Trash2 size={12} />
@@ -273,7 +274,7 @@ export function JobDetail() {
 
         <div class="detail-sidebar">
           <div class="detail-sidebar-section">
-            <h4>Status</h4>
+            <h4>الحالة</h4>
             <div class="status-buttons">
               {ALL_STATUSES.map((s) => (
                 <button
@@ -289,7 +290,7 @@ export function JobDetail() {
           </div>
 
           <div class="detail-sidebar-section">
-            <h4>Assign Technician</h4>
+            <h4>تعيين فني</h4>
             <select
               disabled={editDisabled}
               value={job.technician_id || ""}
@@ -298,7 +299,7 @@ export function JobDetail() {
                 updateJob(job.id, { technician_id: val || null });
               }}
             >
-              <option value="">Unassigned</option>
+              <option value="">غير معيّن</option>
               {technicianLookup.map((t) => (
                 <option key={t.id} value={t.id}>{t.name}</option>
               ))}
@@ -307,8 +308,8 @@ export function JobDetail() {
 
           {job.is_recurring === 1 && (
             <div class="detail-sidebar-section">
-              <h4>Recurring</h4>
-              <p class="text-muted">{job.recurrence_interval || "Not set"}</p>
+              <h4>متكرر</h4>
+              <p class="text-muted">{job.recurrence_interval ? displayLabel(job.recurrence_interval) : "غير محدد"}</p>
             </div>
           )}
         </div>

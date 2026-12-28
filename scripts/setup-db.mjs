@@ -19,11 +19,20 @@ function execute(args) {
   });
 }
 const schema = readFileSync(new URL("../src/server/schema.sql", import.meta.url), "utf8");
+const ahliMigration = readFileSync(new URL("../migrations/0001_ahli_providers.sql", import.meta.url), "utf8");
+const ahliOrdersMigration = readFileSync(new URL("../migrations/0002_ahli_orders.sql", import.meta.url), "utf8");
+const ahliFinanceMigration = readFileSync(new URL("../migrations/0003_ahli_finance.sql", import.meta.url), "utf8");
 const tables = [...schema.matchAll(/^CREATE TABLE IF NOT EXISTS (\w+)/gm)].map((m) => m[1]).filter((name) => name !== "_meta");
+const knownTables = new Set([
+  ...tables,
+  ...[...`${ahliMigration}\n${ahliOrdersMigration}\n${ahliFinanceMigration}`.matchAll(/^CREATE TABLE IF NOT EXISTS (\w+)/gm)].map((m) => m[1]),
+]);
 const catalog = JSON.parse(execute(["--command", "SELECT name, type FROM sqlite_master WHERE type IN ('table', 'index') AND sql IS NOT NULL", "--json"]))[0].results;
-const customTables = catalog.filter((entry) => entry.type === "table" && !tables.includes(entry.name) && !["_meta", "d1_migrations"].includes(entry.name) && !/^(sqlite_|_cf_)/.test(entry.name));
+const customTables = catalog.filter((entry) => entry.type === "table" && !knownTables.has(entry.name) && !["_meta", "d1_migrations"].includes(entry.name) && !/^(sqlite_|_cf_)/.test(entry.name));
 if (customTables.length) throw new Error("Custom tables require an explicit migration: " + customTables.map((entry) => entry.name).join(", "));
-const customIndexes = catalog.filter((entry) => entry.type === "index" && !schema.includes(`CREATE INDEX IF NOT EXISTS ${entry.name} `) && !/^(sqlite_|_cf_)/.test(entry.name));
+const knownDDL = schema + ahliMigration + ahliOrdersMigration + ahliFinanceMigration;
+const knownIndexes = new Set([...knownDDL.matchAll(/^CREATE(?: UNIQUE)? INDEX IF NOT EXISTS (\w+)/gm)].map((m) => m[1]));
+const customIndexes = catalog.filter((entry) => entry.type === "index" && !knownIndexes.has(entry.name) && !/^(sqlite_|_cf_)/.test(entry.name));
 if (customIndexes.length) throw new Error("Custom indexes require an explicit migration: " + customIndexes.map((entry) => entry.name).join(", "));
 const info = JSON.parse(execute(["--command", tables.map((name) => `PRAGMA table_info(${name});`).join("\n"), "--json"]));
 const existing = Object.fromEntries(tables.map((name, i) => [name, info[i].results]));
@@ -40,4 +49,13 @@ if (migration) {
 } else {
   execute(["--file", "src/server/schema.sql"]);
 }
+execFileSync(process.execPath, [fileURLToPath(new URL("./migrate-ahli-providers.mjs", import.meta.url)), ...(directory ? [directory] : [])], {
+  cwd: root, encoding: "utf8", env: { ...process.env, WRANGLER_SEND_METRICS: "false" }, stdio: "inherit",
+});
+execFileSync(process.execPath, [fileURLToPath(new URL("./migrate-ahli-orders.mjs", import.meta.url)), ...(directory ? [directory] : [])], {
+  cwd: root, encoding: "utf8", env: { ...process.env, WRANGLER_SEND_METRICS: "false" }, stdio: "inherit",
+});
+execFileSync(process.execPath, [fileURLToPath(new URL("./migrate-ahli-finance.mjs", import.meta.url)), ...(directory ? [directory] : [])], {
+  cwd: root, encoding: "utf8", env: { ...process.env, WRANGLER_SEND_METRICS: "false" }, stdio: "inherit",
+});
 console.log("Local database schema is ready (UUID record IDs).");

@@ -1,3 +1,4 @@
+import { serviceTypeLabel } from "../labels";
 import { useState } from "preact/hooks";
 import { calendarDate } from "../calendar";
 import { useApp } from "../context";
@@ -25,8 +26,8 @@ export function CreateJob({ onClose, initialAsset, initialDate, onCreated }: { o
     e.preventDefault();
     if (submitting) return;
     setError("");
-    if (!customerId) { setError("Please select a customer"); return; }
-    if (!scheduledDate) { setError("Please select a date"); return; }
+    if (!customerId) { setError("يرجى اختيار عميل"); return; }
+    if (!scheduledDate) { setError("يرجى اختيار تاريخ"); return; }
     setSubmitting(true);
     try {
       const job = await addJob({
@@ -50,13 +51,13 @@ export function CreateJob({ onClose, initialAsset, initialDate, onCreated }: { o
   };
 
   return (
-    <EquipmentDialog title="New job" onClose={onClose} busy={submitting}>
+    <EquipmentDialog title="طلب جديد" onClose={onClose} busy={submitting}>
         <form onSubmit={handleSubmit}>
           <fieldset class="form-grid job-form-fields" disabled={submitting}>
             <div class="form-group">
               <label htmlFor="job-customer">Customer *</label>
               <select id="job-customer" autoFocus value={customerId} onChange={(e) => { setCustomerId((e.target as HTMLSelectElement).value); setAssetId(null); }} required>
-                <option value="">Select customer...</option>
+                <option value="">اختر عميلاً…</option>
                 {initialAsset && !customerLookup.some((c) => c.id === initialAsset.customer_id) && <option value={initialAsset.customer_id}>{initialAsset.customer_name}</option>}
                 {customerLookup.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
@@ -64,65 +65,65 @@ export function CreateJob({ onClose, initialAsset, initialDate, onCreated }: { o
               </select>
             </div>
             <div class="form-group">
-              <label htmlFor="job-service">Service Type</label>
+              <label htmlFor="job-service">نوع الخدمة</label>
               <select id="job-service" value={serviceTypeId} onChange={(e) => setServiceTypeId((e.target as HTMLSelectElement).value)}>
-                <option value="">Select service...</option>
+                <option value="">اختر خدمة…</option>
                 {serviceTypes.map((s) => (
-                  <option key={s.id} value={s.id}>{s.name} (${s.default_price})</option>
+                  <option key={s.id} value={s.id}>{serviceTypeLabel(s.name)} (${s.default_price})</option>
                 ))}
               </select>
             </div>
             <div class="form-group">
-              <label htmlFor="job-technician">Technician</label>
+              <label htmlFor="job-technician">الفني</label>
               <select id="job-technician" value={technicianId} onChange={(e) => setTechnicianId((e.target as HTMLSelectElement).value)}>
-                <option value="">Unassigned</option>
+                <option value="">غير معيّن</option>
                 {technicianLookup.map((t) => (
                   <option key={t.id} value={t.id}>{t.name}</option>
                 ))}
               </select>
             </div>
             <div class="form-group">
-              <label htmlFor="job-date">Date *</label>
+              <label htmlFor="job-date">التاريخ *</label>
               <input id="job-date" type="date" value={scheduledDate} onChange={(e) => setScheduledDate((e.target as HTMLInputElement).value)} required />
             </div>
             <div class="form-group">
-              <label htmlFor="job-time">Time</label>
+              <label htmlFor="job-time">الوقت</label>
               <input id="job-time" type="time" value={scheduledTime} onChange={(e) => setScheduledTime((e.target as HTMLInputElement).value)} />
             </div>
             <details class="job-form-details full-width" open={!!initialAsset}>
               <summary>
-                <span>Optional details</span>
-                <small>Equipment, priority, address, and notes</small>
+                <span>تفاصيل اختيارية</span>
+                <small>المعدات والأولوية والعنوان والملاحظات</small>
               </summary>
               <div class="job-form-details-grid">
                 <div class="form-group">
-                  <label htmlFor="job-priority">Priority</label>
+                  <label htmlFor="job-priority">الأولوية</label>
                   <select id="job-priority" value={priority} onChange={(e) => setPriority((e.target as HTMLSelectElement).value)}>
-                    <option value="low">Low</option>
-                    <option value="normal">Normal</option>
-                    <option value="high">High</option>
-                    <option value="urgent">Urgent</option>
+                    <option value="low">منخفضة</option>
+                    <option value="normal">عادية</option>
+                    <option value="high">مرتفعة</option>
+                    <option value="urgent">عاجلة</option>
                   </select>
                 </div>
                 <div class="form-group full-width">
                   <AssetPicker key={customerId} customerId={customerId} value={assetId} onChange={setAssetId} initialAsset={initialAsset} />
                 </div>
                 <div class="form-group full-width">
-                  <label htmlFor="job-address">Address override</label>
-                  <input id="job-address" type="text" value={address} onInput={(e) => setAddress((e.target as HTMLInputElement).value)} placeholder="Uses the equipment site or customer address" />
+                  <label htmlFor="job-address">تجاوز العنوان الافتراضي</label>
+                  <input id="job-address" type="text" value={address} onInput={(e) => setAddress((e.target as HTMLInputElement).value)} placeholder="يُستخدم عنوان موقع المعدة أو عنوان العميل" />
                 </div>
                 <div class="form-group full-width">
-                  <label htmlFor="job-notes">Notes</label>
-                  <textarea id="job-notes" rows={3} value={notes} onInput={(e) => setNotes((e.target as HTMLTextAreaElement).value)} placeholder="Job notes..." />
+                  <label htmlFor="job-notes">ملاحظات</label>
+                  <textarea id="job-notes" rows={3} value={notes} onInput={(e) => setNotes((e.target as HTMLTextAreaElement).value)} placeholder="ملاحظات الطلب…" />
                 </div>
               </div>
             </details>
             {error && <p class="equipment-error full-width" role="alert">{error}</p>}
           </fieldset>
           <div class="modal-footer">
-            <button type="button" class="btn btn-ghost" onClick={onClose} disabled={submitting}>Cancel</button>
+            <button type="button" class="btn btn-ghost" onClick={onClose} disabled={submitting}>إلغاء</button>
             <button type="submit" class="btn btn-primary" disabled={submitting}>
-              {submitting ? "Creating..." : "Create job"}
+              {submitting ? "جارٍ الإنشاء…" : "إنشاء الطلب"}
             </button>
           </div>
         </form>

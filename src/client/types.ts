@@ -1,6 +1,7 @@
-export type View = "assets" | "dashboard" | "schedule" | "jobs" | "customers" | "technicians" | "services" | "invoices" | "materials";
+export type View = "assets" | "dashboard" | "schedule" | "jobs" | "orders" | "finance" | "customers" | "technicians" | "providers" | "services" | "invoices" | "materials";
 
 export type JobStatus = "scheduled" | "confirmed" | "in_progress" | "completed" | "cancelled";
+export type OrderStatus = "new" | "in_review" | "awaiting_provider" | "confirmed" | "in_progress" | "completed" | "cancelled";
 export type Priority = "low" | "normal" | "high" | "urgent";
 export type InvoiceStatus = "draft" | "sent" | "paid" | "overdue" | "cancelled";
 
@@ -10,8 +11,15 @@ export interface Job {
   customer_id: string;
   asset_id: string | null;
   technician_id: string | null;
+  provider_id?: string | null;
   service_type_id: string | null;
   status: JobStatus;
+  order_status?: OrderStatus | null;
+  service_area_id?: string | null;
+  request_description?: string;
+  contact_phone?: string;
+  preferred_date?: string;
+  internal_notes?: string;
   priority: Priority;
   scheduled_date: string;
   scheduled_time: string;

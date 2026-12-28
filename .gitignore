@@ -8,3 +8,16 @@ docs/
 .wrangler/
 
 .preview-build/
+
+# Local secrets and environment files
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+
+# Local package store
+.pnpm-store/
+
+# macOS system files
+.DS_Store

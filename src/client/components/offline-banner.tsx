@@ -27,7 +27,7 @@ export function OfflineBanner() {
   const clearSavedData = async () => {
     if (
       totalQueued > 0 &&
-      !window.confirm(`You have ${totalQueued} unsynced offline change(s). Clearing saved data will discard them. Continue?`)
+      !window.confirm(`لديك ${totalQueued} من التغييرات غير المتزامنة أثناء العمل دون اتصال. سيؤدي مسح البيانات المحفوظة إلى حذفها. هل تريد المتابعة؟`)
     ) {
       return;
     }
@@ -42,31 +42,31 @@ export function OfflineBanner() {
 
   const statusText = (() => {
     if (syncAuthError && totalQueued > 0) {
-      return `Session expired. Sign in again to sync ${totalQueued} saved ${totalQueued === 1 ? "change" : "changes"}.`;
+      return `انتهت الجلسة. سجّل الدخول مجدداً لمزامنة ${totalQueued} من التغييرات المحفوظة.`;
     }
     if (syncing) {
-      return `Syncing ${pendingCount} offline ${pendingCount === 1 ? "change" : "changes"}...`;
+      return `جارٍ مزامنة ${pendingCount} من التغييرات المحفوظة…`;
     }
     if (failedMutations.length > 0 && !hasConnectionIssue) {
-      return `${failedMutations.length} offline ${failedMutations.length === 1 ? "change" : "changes"} could not sync.`;
+      return `تعذرت مزامنة ${failedMutations.length} من التغييرات المحفوظة.`;
     }
     if (hasConnectionIssue) {
-      const prefix = isOffline ? "Offline" : "Connection issue";
+      const prefix = isOffline ? "دون اتصال" : "مشكلة في الاتصال";
       if (pendingCount > 0) {
-        return `${prefix}: ${pendingCount} ${pendingCount === 1 ? "change" : "changes"} saved on device, will sync when connected.`;
+        return `${prefix}: تم حفظ ${pendingCount} من التغييرات على الجهاز وستتم مزامنتها عند عودة الاتصال.`;
       }
       if (canEditOffline) {
-        return `${prefix}: showing saved schedule and jobs. Edits save on device and sync when connected.`;
+        return `${prefix}: يُعرض الجدول والطلبات المحفوظة. تُحفظ التعديلات على الجهاز وتُزامن عند عودة الاتصال.`;
       }
-      return `${prefix}: showing saved schedule and jobs. Changes need a connection.`;
+      return `${prefix}: يُعرض الجدول والطلبات المحفوظة. تتطلب التغييرات اتصالاً بالإنترنت.`;
     }
     if (pendingCount > 0) {
-      return `${pendingCount} offline ${pendingCount === 1 ? "change" : "changes"} waiting to sync.`;
+      return `هناك ${pendingCount} من التغييرات بانتظار المزامنة.`;
     }
     if (!offlineStorageEnabled) {
-      return "Offline storage is off. Field data won't be kept on this device.";
+      return "التخزين دون اتصال معطّل. لن تُحفظ بيانات العمل على هذا الجهاز.";
     }
-    return "Offline access ready: schedule and jobs are saved on this device.";
+    return "الوصول دون اتصال جاهز: تم حفظ الجدول والطلبات على هذا الجهاز.";
   })();
 
   const isWarning = hasConnectionIssue || failedMutations.length > 0 || syncAuthError;
@@ -83,22 +83,22 @@ export function OfflineBanner() {
       <span>{statusText}</span>
       {!hasConnectionIssue && pendingCount > 0 && !syncing && (
         <button class="btn btn-ghost" onClick={() => void syncNow()}>
-          <RotateCw size={14} /> Sync now
+          <RotateCw size={14} /> مزامنة الآن
         </button>
       )}
       {hasConnectionIssue && (
         <button class="btn btn-ghost" onClick={() => window.location.reload()}>
-          <RotateCw size={14} /> Retry
+          <RotateCw size={14} /> إعادة المحاولة
         </button>
       )}
       {(hasSavedData || totalQueued > 0) && (
         <button class="btn btn-ghost" onClick={clearSavedData}>
-          <Trash2 size={14} /> Clear saved data
+          <Trash2 size={14} /> مسح البيانات المحفوظة
         </button>
       )}
       {!hasConnectionIssue && !offlineStorageEnabled && (
         <button class="btn btn-ghost" onClick={enableStorage}>
-          <HardDriveDownload size={14} /> Enable offline access
+          <HardDriveDownload size={14} /> تفعيل الوصول دون اتصال
         </button>
       )}
       {failedMutations.length > 0 && (
@@ -106,13 +106,13 @@ export function OfflineBanner() {
           {failedMutations.map((m) => (
             <div key={m.id} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}>
               <span>
-                {m.label || `${m.method} ${m.url}`}: {m.lastError || "Sync failed"}
+                {m.label || `${m.method} ${m.url}`}: {m.lastError || "فشلت المزامنة"}
               </span>
               <button class="btn btn-ghost" onClick={() => void retryMutation(m.id)}>
-                <RotateCw size={12} /> Retry
+                <RotateCw size={12} /> إعادة المحاولة
               </button>
               <button class="btn btn-ghost" onClick={() => void discardMutation(m.id)}>
-                <X size={12} /> Discard
+                <X size={12} /> تجاهل
               </button>
             </div>
           ))}

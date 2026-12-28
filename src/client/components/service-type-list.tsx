@@ -1,3 +1,4 @@
+import { serviceTypeLabel } from "../labels";
 import { useState } from "preact/hooks";
 import { useApp } from "../context";
 import { useConnectivity } from "../hooks/use-connectivity";
@@ -33,11 +34,11 @@ export function ServiceTypeList() {
     return (
       <div class="page">
         <div class="page-header">
-          <h1>Service types</h1>
+          <h1>أنواع الخدمات</h1>
         </div>
         <OfflineUnavailable
-          title="Service types"
-          description="Service catalog settings stay off-device. Open Schedule to view saved visits and job packets."
+          title="أنواع الخدمات"
+          description="تبقى إعدادات دليل الخدمات خارج الجهاز. افتح الجدول لعرض الزيارات وملفات الطلبات المحفوظة."
         />
       </div>
     );
@@ -46,16 +47,16 @@ export function ServiceTypeList() {
   return (
     <div class="page">
       <div class="page-header">
-        <h1>Service types</h1>
+        <h1>أنواع الخدمات</h1>
         <button class="btn btn-primary" disabled={readOnly} onClick={() => setShowCreate(true)}>
-          <Plus size={16} /> Add Service Type
+          <Plus size={16} /> إضافة نوع خدمة
         </button>
       </div>
 
       <div class="table-scroll">
         {serviceTypes.length === 0 ? (
           <div class="empty-state">
-            <p>No service types yet</p>
+            <p>لا توجد أنواع خدمات بعد</p>
             <button class="btn" onClick={() => setShowCreate(true)}>
               Add your first service type
             </button>
@@ -64,12 +65,12 @@ export function ServiceTypeList() {
           <table class="table">
             <thead>
               <tr>
-                <th>Color</th>
-                <th>Name</th>
-                <th>Description</th>
-                <th>Duration</th>
-                <th>Default Price</th>
-                <th>Actions</th>
+                <th>اللون</th>
+                <th>الاسم</th>
+                <th>الوصف</th>
+                <th>المدة</th>
+                <th>السعر الافتراضي</th>
+                <th>الإجراءات</th>
               </tr>
             </thead>
             <tbody>
@@ -86,17 +87,17 @@ export function ServiceTypeList() {
                       <td><input type="number" step="0.01" value={editForm.default_price} onInput={(e) => setEditForm({ ...editForm, default_price: parseFloat((e.target as HTMLInputElement).value) || 0 })} class="inline-input" style={{ width: 100 }} /></td>
                       <td>
                         <div class="action-btns">
-                          <button class="btn btn-sm" onClick={() => saveEdit(s.id)}>Save</button>
-                          <button class="btn btn-sm" onClick={() => setEditingId(null)}>Cancel</button>
+                          <button class="btn btn-sm" onClick={() => saveEdit(s.id)}>حفظ</button>
+                          <button class="btn btn-sm" onClick={() => setEditingId(null)}>إلغاء</button>
                         </div>
                       </td>
                     </>
                   ) : (
                     <>
                       <td><span class="color-swatch" style={{ background: s.color }} /></td>
-                      <td class="text-bold">{s.name}</td>
+                      <td class="text-bold">{serviceTypeLabel(s.name)}</td>
                       <td class="text-muted">{s.description || "—"}</td>
-                      <td>{s.default_duration} min</td>
+                      <td>{s.default_duration} دقيقة</td>
                       <td>${s.default_price.toFixed(2)}</td>
                       <td>
                         <div class="action-btns">

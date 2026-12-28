@@ -13,6 +13,9 @@ import { JobDetail } from "./components/job-detail";
 import { CustomerList } from "./components/customer-list";
 import { CustomerDetail } from "./components/customer-detail";
 import { TechnicianList } from "./components/technician-list";
+import { ProviderList } from "./components/provider-list";
+import { OrdersPage } from "./components/orders-page";
+import { FinanceDashboard } from "./components/finance-dashboard";
 import { ServiceTypeList } from "./components/service-type-list";
 import { MaterialList } from "./components/material-list";
 import { InvoiceList } from "./components/invoice-list";
@@ -63,7 +66,9 @@ export function App() {
   useEffect(() => {
     setDetailError(null);
     if (view === "jobs" && id) {
-      appState.selectJob(id).catch((err) => setDetailError((err as Error).message));
+      appState.selectJob(id).then((job) => {
+        if (job?.order_status) navigate(`/orders/${id}`);
+      }).catch((err) => setDetailError((err as Error).message));
     } else if (view === "customers" && id) {
       appState.selectCustomer(id).catch((err) => setDetailError((err as Error).message));
     } else if (view === "invoices" && id) {
@@ -72,29 +77,31 @@ export function App() {
   }, [view, id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const renderMain = () => {
+    if (view === "orders") return <OrdersPage key={id || "list"} id={id} />;
+    if (view === "finance") return <FinanceDashboard />;
     if (view === "assets" && id) return <AssetDetail key={id} id={id} />;
     if (view === "jobs" && id) {
       if (appState.selectedJob) return <JobDetail />;
       return <div class="page"><div class="empty-state" role={detailError ? "alert" : "status"}>
-        <h2>{detailError ? "Job unavailable" : "Loading job…"}</h2>
+        <h2>{detailError ? "الطلب غير متاح" : "جارٍ تحميل الطلب…"}</h2>
         {detailError && <p>{detailError}</p>}
-        {detailError && <button class="btn" onClick={() => navigate("/schedule")}>Back to schedule</button>}
+        {detailError && <button class="btn" onClick={() => navigate("/schedule")}>العودة إلى الجدول</button>}
       </div></div>;
     }
     if (view === "customers" && id) {
       if (appState.selectedCustomer) return <CustomerDetail />;
       return <div class="page"><div class="empty-state" role={detailError ? "alert" : "status"}>
-        <h2>{detailError ? "Customer unavailable" : "Loading customer…"}</h2>
+        <h2>{detailError ? "العميل غير متاح" : "جارٍ تحميل بيانات العميل…"}</h2>
         {detailError && <p>{detailError}</p>}
-        {detailError && <button class="btn" onClick={() => navigate("/schedule")}>Back to schedule</button>}
+        {detailError && <button class="btn" onClick={() => navigate("/schedule")}>العودة إلى الجدول</button>}
       </div></div>;
     }
     if (view === "invoices" && id) {
       if (appState.selectedInvoice) return <InvoiceDetail />;
       return <div class="page"><div class="empty-state" role={detailError ? "alert" : "status"}>
-        <h2>{detailError ? "Invoice unavailable" : "Loading invoice…"}</h2>
+        <h2>{detailError ? "الفاتورة غير متاحة" : "جارٍ تحميل الفاتورة…"}</h2>
         {detailError && <p>{detailError}</p>}
-        {detailError && <button class="btn" onClick={() => navigate("/schedule")}>Back to schedule</button>}
+        {detailError && <button class="btn" onClick={() => navigate("/schedule")}>العودة إلى الجدول</button>}
       </div></div>;
     }
     switch (view) {
@@ -102,6 +109,7 @@ export function App() {
       case "jobs": return <JobList />;
       case "customers": return <CustomerList />;
       case "technicians": return <TechnicianList />;
+      case "providers": return <ProviderList />;
       case "services": return <ServiceTypeList />;
       case "materials": return <MaterialList />;
       case "invoices": return <InvoiceList />;
@@ -116,7 +124,7 @@ export function App() {
         <main class="main-content">
           <OfflineBanner />
           {appState.loading ? (
-            <div class="loading-text">Loading...</div>
+            <div class="loading-text">جارٍ التحميل…</div>
           ) : (
             renderMain()
           )}

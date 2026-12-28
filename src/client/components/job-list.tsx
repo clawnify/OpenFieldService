@@ -9,12 +9,12 @@ import { Pagination } from "./pagination";
 import { Plus, Search } from "lucide-preact";
 
 const STATUSES: { value: string; label: string }[] = [
-  { value: "", label: "All" },
-  { value: "scheduled", label: "Scheduled" },
-  { value: "confirmed", label: "Confirmed" },
-  { value: "in_progress", label: "In Progress" },
-  { value: "completed", label: "Completed" },
-  { value: "cancelled", label: "Cancelled" },
+  { value: "", label: "الكل" },
+  { value: "scheduled", label: "موعد التنفيذ" },
+  { value: "confirmed", label: "مؤكد" },
+  { value: "in_progress", label: "قيد التنفيذ" },
+  { value: "completed", label: "مكتملة" },
+  { value: "cancelled", label: "ملغي" },
 ];
 
 export function JobList() {
@@ -29,11 +29,11 @@ export function JobList() {
     return (
       <div class="page">
         <div class="page-header">
-          <h1>Jobs</h1>
+          <h1>الطلبات</h1>
         </div>
         <OfflineUnavailable
-          title="Jobs"
-          description="No saved jobs are on this device yet. Open the app once while connected to save your jobs for offline use."
+          title="الطلبات"
+          description="لا توجد طلبات محفوظة على هذا الجهاز بعد. افتح التطبيق مرة واحدة أثناء الاتصال لحفظ الطلبات للاستخدام دون اتصال."
         />
       </div>
     );
@@ -42,7 +42,7 @@ export function JobList() {
   return (
     <div class="page">
       <div class="page-header">
-        <h1>Jobs</h1>
+        <h1>الطلبات</h1>
         <button class="btn btn-primary" disabled={readOnly} onClick={() => setShowCreate(true)}>
           <Plus size={16} /> New Job
         </button>
@@ -53,7 +53,7 @@ export function JobList() {
           <Search size={14} class="search-icon" />
           <input
             type="text"
-            placeholder="Search jobs..."
+            placeholder="ابحث في الطلبات…"
             value={jobsSearch}
             onInput={(e) => setJobsSearch((e.target as HTMLInputElement).value)}
           />
@@ -74,24 +74,24 @@ export function JobList() {
       <div class="table-scroll">
         {jobs.length === 0 ? (
           <div class="empty-state">
-            <p>{jobsSearch || jobsStatusFilter ? "No jobs match these filters." : "Schedule your first service visit."}</p>
+            <p>{jobsSearch || jobsStatusFilter ? "لا توجد طلبات تطابق عوامل التصفية." : "أنشئ أول طلب خدمة للبدء."}</p>
             <button class="btn" onClick={() => { if (jobsSearch || jobsStatusFilter) { setJobsSearch(""); setJobsStatusFilter(""); } else setShowCreate(true); }}>
-              {jobsSearch || jobsStatusFilter ? "Clear filters" : "Create your first job"}
+              {jobsSearch || jobsStatusFilter ? "مسح عوامل التصفية" : "إنشاء أول طلب"}
             </button>
           </div>
         ) : (
           <table class="table">
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Date</th>
-                <th>Time</th>
-                <th>Customer</th>
-                <th>Service</th>
-                <th>Technician</th>
-                <th>Status</th>
-                <th class="text-right">Price</th>
-                {isAgent && <th>Actions</th>}
+                <th>المعرّف</th>
+                <th>التاريخ</th>
+                <th>الوقت</th>
+                <th>العميل</th>
+                <th>الخدمة</th>
+                <th>الفني</th>
+                <th>الحالة</th>
+                <th class="text-right">السعر</th>
+                {isAgent && <th>الإجراءات</th>}
               </tr>
             </thead>
             <tbody>
@@ -99,7 +99,7 @@ export function JobList() {
                 <JobRow key={job.id} job={job} />
               ))}
             </tbody>
-            <tfoot><tr><td colSpan={7}>This page · {jobs.length} jobs</td><td class="text-right">${jobs.reduce((total, job) => total + job.price, 0).toFixed(2)}</td>{isAgent && <td />}</tr></tfoot>
+            <tfoot><tr><td colSpan={7}>هذه الصفحة · {jobs.length} طلبات</td><td class="text-right">${jobs.reduce((total, job) => total + job.price, 0).toFixed(2)}</td>{isAgent && <td />}</tr></tfoot>
           </table>
         )}
       </div>

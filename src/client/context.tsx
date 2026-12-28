@@ -22,6 +22,7 @@ export interface AppContextValue {
     customer_id: string;
     asset_id?: string | null;
     technician_id?: string | null;
+    provider_id?: string | null;
     service_type_id?: string | null;
     scheduled_date: string;
     scheduled_time?: string;
@@ -38,7 +39,7 @@ export interface AppContextValue {
 
   // Job detail
   selectedJob: Job | null;
-  selectJob: (id: string | null) => Promise<void>;
+  selectJob: (id: string | null) => Promise<Job | null>;
   addJobNote: (jobId: string, content: string) => Promise<void>;
   deleteJobNote: (noteId: string) => Promise<void>;
   addChecklistItem: (jobId: string, label: string) => Promise<void>;

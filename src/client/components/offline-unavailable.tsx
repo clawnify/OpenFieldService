@@ -20,7 +20,7 @@ export function OfflineUnavailable({
     setStatusNote(null);
     try {
       const ok = await retryLoad();
-      if (!ok) setStatusNote("Still offline.");
+      if (!ok) setStatusNote("ما زال الاتصال غير متاح.");
     } finally {
       setRetrying(false);
     }
@@ -29,16 +29,16 @@ export function OfflineUnavailable({
   return (
     <div class="empty-state" role="status">
       <CloudOff size={24} />
-      <h2>{title} needs a connection</h2>
+      <h2>{title}: يلزم الاتصال بالإنترنت</h2>
       <p>{description}</p>
       <div class="offline-actions">
         {showScheduleAction && (
           <button class="btn btn-primary" onClick={() => navigate("/schedule")}>
-            <CalendarDays size={15} /> Open saved schedule
+            <CalendarDays size={15} /> فتح الجدول المحفوظ
           </button>
         )}
         <button class="btn" disabled={retrying} onClick={() => void handleRetry()}>
-          <RotateCw size={14} /> {retrying ? "Checking…" : "Retry"}
+          <RotateCw size={14} /> {retrying ? "جارٍ التحقق…" : "إعادة المحاولة"}
         </button>
       </div>
       {statusNote && <p class="text-muted">{statusNote}</p>}

@@ -14,16 +14,18 @@ export function Pagination({ pag, setPage }: Props) {
     <div class="pagination">
       <button
         class="pagination-btn"
+        aria-label="الصفحة السابقة"
         disabled={pag.page <= 1}
         onClick={() => setPage(pag.page - 1)}
       >
         <ChevronLeft size={14} />
       </button>
       <span class="pagination-info">
-        Page {pag.page} of {totalPages} ({pag.total} total)
+        الصفحة {pag.page} من {totalPages} (الإجمالي: {pag.total})
       </span>
       <button
         class="pagination-btn"
+        aria-label="الصفحة التالية"
         disabled={pag.page >= totalPages}
         onClick={() => setPage(pag.page + 1)}
       >

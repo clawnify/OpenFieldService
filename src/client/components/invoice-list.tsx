@@ -7,12 +7,12 @@ import { Pagination } from "./pagination";
 import { Trash2 } from "lucide-preact";
 
 const STATUSES: { value: string; label: string }[] = [
-  { value: "", label: "All" },
-  { value: "draft", label: "Draft" },
-  { value: "sent", label: "Sent" },
-  { value: "paid", label: "Paid" },
-  { value: "overdue", label: "Overdue" },
-  { value: "cancelled", label: "Cancelled" },
+  { value: "", label: "الكل" },
+  { value: "draft", label: "مسودة" },
+  { value: "sent", label: "مرسلة" },
+  { value: "paid", label: "مسددة" },
+  { value: "overdue", label: "متأخرة" },
+  { value: "cancelled", label: "ملغي" },
 ];
 
 export function InvoiceList() {
@@ -26,11 +26,11 @@ export function InvoiceList() {
     return (
       <div class="page">
         <div class="page-header">
-          <h1>Invoices</h1>
+          <h1>الفواتير</h1>
         </div>
         <OfflineUnavailable
-          title="Invoices"
-          description="Billing and invoice records stay off-device. Open Schedule to view saved visits and job packets."
+          title="الفواتير"
+          description="تبقى سجلات الفوترة والفواتير خارج الجهاز. افتح الجدول لعرض الزيارات وملفات الطلبات المحفوظة."
         />
       </div>
     );
@@ -39,7 +39,7 @@ export function InvoiceList() {
   return (
     <div class="page">
       <div class="page-header">
-        <h1>Invoices</h1>
+        <h1>الفواتير</h1>
       </div>
 
       <div class="toolbar">
@@ -59,20 +59,20 @@ export function InvoiceList() {
       <div class="table-scroll">
         {invoices.length === 0 ? (
           <div class="empty-state">
-            <p>No invoices yet</p>
-            <p class="text-muted">Create invoices from completed jobs</p>
+            <p>لا توجد فواتير بعد</p>
+            <p class="text-muted">أنشئ الفواتير من الطلبات المكتملة</p>
           </div>
         ) : (
           <table class="table">
             <thead>
               <tr>
-                <th>Invoice</th>
-                <th>Customer</th>
-                <th>Job</th>
-                <th>Status</th>
-                <th>Due Date</th>
-                <th class="text-right">Total</th>
-                {isAgent && <th>Actions</th>}
+                <th>الفاتورة</th>
+                <th>العميل</th>
+                <th>الطلب</th>
+                <th>الحالة</th>
+                <th>تاريخ الاستحقاق</th>
+                <th class="text-right">الإجمالي</th>
+                {isAgent && <th>الإجراءات</th>}
               </tr>
             </thead>
             <tbody>
@@ -98,7 +98,7 @@ export function InvoiceList() {
                 );
               })}
             </tbody>
-            <tfoot><tr><td colSpan={5}>This page · {invoices.length} invoices</td><td class="text-right">${invoices.reduce((total, invoice) => total + invoice.total, 0).toFixed(2)}</td>{isAgent && <td />}</tr></tfoot>
+            <tfoot><tr><td colSpan={5}>هذه الصفحة · {invoices.length} فواتير</td><td class="text-right">${invoices.reduce((total, invoice) => total + invoice.total, 0).toFixed(2)}</td>{isAgent && <td />}</tr></tfoot>
           </table>
         )}
       </div>

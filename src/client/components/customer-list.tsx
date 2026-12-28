@@ -19,11 +19,11 @@ export function CustomerList() {
     return (
       <div class="page">
         <div class="page-header">
-          <h1>Customers</h1>
+          <h1>العملاء</h1>
         </div>
         <OfflineUnavailable
-          title="Customers"
-          description="Customer records stay off-device. Open Schedule to view saved visits and job packets."
+          title="العملاء"
+          description="تبقى سجلات العملاء خارج الجهاز. افتح الجدول لعرض الزيارات وملفات الطلبات المحفوظة."
         />
       </div>
     );
@@ -32,7 +32,7 @@ export function CustomerList() {
   return (
     <div class="page">
       <div class="page-header">
-        <h1>Customers</h1>
+        <h1>العملاء</h1>
         <button class="btn btn-primary" disabled={readOnly} onClick={() => setShowCreate(true)}>
           <Plus size={16} /> New Customer
         </button>
@@ -43,7 +43,7 @@ export function CustomerList() {
           <Search size={14} class="search-icon" />
           <input
             type="text"
-            placeholder="Search customers..."
+            placeholder="ابحث عن العملاء…"
             value={customersSearch}
             onInput={(e) => setCustomersSearch((e.target as HTMLInputElement).value)}
           />
@@ -53,21 +53,21 @@ export function CustomerList() {
       <div class="table-scroll">
         {customers.length === 0 ? (
           <div class="empty-state">
-            <p>{customersSearch ? "No customers match your search." : "Add a customer to start scheduling service."}</p>
+            <p>{customersSearch ? "لا يوجد عملاء يطابقون البحث." : "أضف عميلاً للبدء في جدولة الخدمات."}</p>
             <button class="btn" onClick={() => customersSearch ? setCustomersSearch("") : setShowCreate(true)}>
-              {customersSearch ? "Clear search" : "Add your first customer"}
+              {customersSearch ? "مسح البحث" : "إضافة أول عميل"}
             </button>
           </div>
         ) : (
           <table class="table">
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Phone</th>
-                <th>Email</th>
-                <th>Address</th>
-                <th>Jobs</th>
-                {isAgent && <th>Actions</th>}
+                <th>الاسم</th>
+                <th>الهاتف</th>
+                <th>البريد الإلكتروني</th>
+                <th>العنوان</th>
+                <th>الطلبات</th>
+                {isAgent && <th>الإجراءات</th>}
               </tr>
             </thead>
             <tbody>

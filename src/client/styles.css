@@ -735,6 +735,54 @@ body {
   gap: 14px;
 }
 
+.ahli-provider-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 20px; }
+.ahli-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); min-width: 0; }
+.ahli-providers .providers-table { width: 100%; min-width: 760px; table-layout: fixed; direction: rtl; }
+.ahli-providers .providers-table th,
+.ahli-providers .providers-table td { padding-inline: 12px; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ahli-providers .providers-table .provider-phone { direction: ltr; text-align: left; }
+.ahli-providers .providers-table .provider-count,
+.ahli-providers .providers-table .provider-action { text-align: center; }
+.ahli-card h2 { padding: 16px 20px 0; font-size: 15px; }
+.ahli-card h3 { margin: 16px 20px 8px; font-size: 14px; }
+.ahli-actions { display: flex; gap: 8px; }
+.ahli-area-links { border-top: 1px solid var(--border); padding: 0 20px 16px; }
+.ahli-area-option { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; }
+.ahli-area-option.is-inactive { color: var(--text-muted); }
+.ahli-area-list { padding: 0 20px 16px; }
+.ahli-area-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border-subtle); }
+.ahli-area-row small { display: block; color: var(--text-muted); }
+.ahli-order-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.ahli-order-filters label { display: flex; flex-direction: column; gap: 5px; color: var(--text-muted); font-size: 12px; min-width: 0; }
+.ahli-order-filters input, .ahli-order-filters select { width: 100%; min-width: 0; }
+.ahli-orders-table { min-width: 900px; table-layout: fixed; direction: rtl; }
+.ahli-orders-table th, .ahli-orders-table td { text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ahli-order-cell-sub { display: block; color: var(--text-muted); font-size: 11px; }
+.ahli-order-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ahli-order-card { padding: 16px 20px; min-width: 0; }
+.ahli-order-card h2 { padding: 0; margin-bottom: 12px; }
+.ahli-order-data { display: grid; grid-template-columns: minmax(100px, .45fr) minmax(0, 1fr); gap: 9px 14px; }
+.ahli-order-data dt { color: var(--text-muted); }
+.ahli-order-data dd { min-width: 0; overflow-wrap: anywhere; }
+.ahli-order-history { grid-column: 1 / -1; }
+.ahli-order-history h3 { margin: 18px 0 8px; }
+.ahli-order-history-row { display: flex; flex-direction: column; gap: 3px; padding: 9px 0; border-top: 1px solid var(--border-subtle); }
+.ahli-order-history-row small { color: var(--text-muted); }
+.ahli-order-status { display: inline-block; max-width: 100%; padding: 3px 9px; border-radius: 999px; background: var(--surface-sunken); font-size: 12px; white-space: nowrap; }
+.ahli-order-status.status-completed { color: var(--success); background: var(--success-tint); }
+.ahli-order-status.status-cancelled { color: var(--danger); background: var(--danger-tint); }
+.ahli-order-status-form { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; }
+.ahli-order-status-form .form-group { min-width: 160px; flex: 1; }
+.ahli-order-new-customer { align-self: center; display: flex; align-items: center; gap: 8px; }
+.ahli-order-new-customer input { width: auto; }
+.ahli-order-form { max-height: min(72vh, 760px); overflow-y: auto; }
+@media (max-width: 900px) {
+  .ahli-order-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ahli-order-detail-grid { grid-template-columns: 1fr; }
+  .ahli-order-history { grid-column: auto; }
+}
+@media (max-width: 760px) { .ahli-provider-columns { grid-template-columns: 1fr; } }
+
 .form-group { display: flex; flex-direction: column; gap: 4px; }
 .form-group.full-width { grid-column: 1 / -1; }
 
@@ -1175,3 +1223,110 @@ button.stat-card:hover { background: var(--surface-sunken); box-shadow: var(--sh
 }
 [data-agent] .btn, [data-agent] .btn-icon, [data-agent] .sidebar-item, [data-agent] .filter-btn, [data-agent] .pagination-btn, [data-agent] .status-btn, [data-agent] .checklist-toggle { min-height: 44px; }
 [data-agent] .btn-icon, [data-agent] .pagination-btn, [data-agent] .checklist-toggle { min-width: 44px; }
+
+/* ── AHLI Finance (Arabic / RTL) ────────────────────────────────────── */
+.ahli-finance { direction: rtl; min-width: 0; }
+.ahli-finance-header { min-height: 72px; align-items: center; }
+.ahli-finance-header h1 { font-size: 21px; }
+.ahli-finance-header p { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+.ahli-finance-role { max-width: min(360px, 45%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; border-radius: 999px; padding: 5px 10px; font-size: 12px; }
+.ahli-finance-role.admin { color: var(--info); background: var(--info-tint); }
+.ahli-finance-role.operations { color: var(--success); background: var(--success-tint); }
+.ahli-local-auth { display: flex; align-items: center; gap: 5px; border: 1px solid var(--border); border-radius: 9px; padding: 4px; }
+.ahli-local-auth span { color: var(--text-muted); font-size: 11px; padding: 0 5px; }
+.ahli-local-auth button { border: 0; border-radius: 6px; background: transparent; color: var(--text-muted); padding: 5px 8px; font-size: 11px; cursor: pointer; }
+.ahli-local-auth button.active { color: var(--text); background: var(--surface-sunken); font-weight: 700; }
+.ahli-local-auth button:disabled { opacity: .55; cursor: wait; }
+.ahli-local-auth-prompt { margin: 0 0 14px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--info-tint); color: var(--info); font-size: 12px; }
+.ahli-finance-disclaimer { margin: -8px 0 16px; padding: 10px 12px; border-radius: var(--radius-sm); color: var(--warning); background: var(--warning-tint); font-size: 13px; }
+.ahli-finance-disclaimer::before { content: "ⓘ"; margin-left: 8px; font-weight: 700; }
+.ahli-finance .error-banner { position: static; max-width: none; margin: 0 0 14px; box-shadow: none; }
+.ahli-finance .error-banner small { display: block; }
+.ahli-finance-notice { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; padding: 9px 12px; border-radius: var(--radius-sm); color: var(--success); background: var(--success-tint); font-size: 13px; }
+.ahli-finance-settings { display: flex; align-items: end; gap: 12px; margin-bottom: 16px; padding: 14px 16px; border-radius: var(--radius); background: var(--card-bg); box-shadow: var(--shadow-edge); }
+.ahli-finance-settings > div { flex: 1; min-width: 0; }
+.ahli-finance-settings strong { font-size: 14px; }
+.ahli-finance-settings p { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+.ahli-finance-settings label, .ahli-finance-filters label, .ahli-finance-modal form > label { display: grid; gap: 4px; min-width: 0; color: var(--text-secondary); font-size: 12px; }
+.ahli-finance-settings input, .ahli-finance-filters input, .ahli-finance-filters select, .ahli-finance-modal input, .ahli-finance-modal textarea { width: 100%; min-width: 0; min-height: 36px; padding: 7px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); background: var(--card-bg); font: inherit; }
+.ahli-finance-settings input { width: 120px; direction: ltr; text-align: left; }
+.ahli-finance-settings.read-only { align-items: center; }
+.ahli-finance-rate { font-weight: 700; font-size: 18px; }
+.ahli-finance-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.ahli-finance-metrics article { min-width: 0; display: grid; gap: 8px; padding: 15px 16px; border-radius: var(--radius); background: var(--card-bg); box-shadow: var(--shadow-edge); }
+.ahli-finance-metrics span { color: var(--text-muted); font-size: 12px; }
+.ahli-finance-metrics strong { direction: ltr; unicode-bidi: isolate; text-align: right; font-size: clamp(15px, 1.5vw, 20px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ahli-finance-filters { display: grid; grid-template-columns: minmax(180px, 1.4fr) repeat(3, minmax(145px, 1fr)); gap: 10px; margin-bottom: 18px; padding: 13px; border-radius: var(--radius); background: var(--surface-sunken); }
+.ahli-finance-filters input[type="date"], .ahli-finance-filters select { direction: rtl; }
+.ahli-finance-section { margin: 18px 0; padding: 16px; border-radius: var(--radius); background: var(--card-bg); box-shadow: var(--shadow-edge); }
+.ahli-finance-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.ahli-finance-section-heading h2 { font-size: 16px; }
+.ahli-finance-section-heading p { margin-top: 3px; color: var(--text-muted); font-size: 12px; }
+.ahli-finance-due-label { padding: 4px 8px; border-radius: 999px; background: var(--warning-tint); color: var(--warning); font-size: 11px; white-space: nowrap; }
+.ahli-finance-table-wrap { width: 100%; overflow-x: auto; }
+.ahli-finance-table { width: 100%; min-width: 850px; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
+.ahli-finance-table th, .ahli-finance-table td { padding: 10px 9px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; }
+.ahli-finance-table th { color: var(--text-muted); background: var(--surface-sunken); font-weight: 600; }
+.ahli-finance-table th:nth-child(1) { width: 20%; }
+.ahli-finance-table th:nth-child(2) { width: 15%; }
+.ahli-finance-table th:nth-child(3), .ahli-finance-table th:nth-child(4), .ahli-finance-table th:nth-child(5) { width: 16%; }
+.ahli-finance-table th:nth-child(6) { width: 17%; }
+.ahli-finance-table td > strong, .ahli-finance-table td > small { display: block; }
+.ahli-finance-table td small { margin-top: 3px; color: var(--text-muted); font-size: 11px; }
+.ahli-finance-identifier { display: inline-block; margin-bottom: 3px; color: var(--text-muted); font-size: 11px; }
+.ahli-finance-table td bdi { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ahli-finance-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.ahli-finance-history-row td { background: var(--surface-sunken); }
+.ahli-finance-history-entry { display: grid; grid-template-columns: minmax(150px, 1.2fr) repeat(3, minmax(130px, 1fr)); gap: 12px; align-items: center; padding: 10px 4px; border-bottom: 1px solid var(--border); font-size: 12px; }
+.ahli-finance-history-entry:last-child { border-bottom: 0; }
+.ahli-finance-history-entry > div strong, .ahli-finance-history-entry > div small { display: block; }
+.ahli-finance-history-entry small { color: var(--text-muted); margin-top: 3px; }
+.ahli-finance-history-entry span { line-height: 1.6; }
+.ahli-finance-history-entry bdi { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.ahli-finance-pending-list { display: grid; }
+.ahli-finance-pending-list article { display: grid; grid-template-columns: minmax(180px, 1.6fr) minmax(140px, 1fr) minmax(100px, .7fr) auto; gap: 14px; align-items: center; padding: 11px 2px; border-top: 1px solid var(--border); }
+.ahli-finance-pending-list article > div { min-width: 0; display: grid; gap: 2px; }
+.ahli-finance-pending-list article > div > span, .ahli-finance-pending-list article small { color: var(--text-muted); font-size: 11px; }
+.ahli-finance-pending-list article small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ahli-finance-empty-note { padding: 15px 0; color: var(--text-muted); font-size: 13px; }
+.ahli-finance-pagination { display: flex; justify-content: center; align-items: center; gap: 14px; padding-top: 14px; font-size: 12px; color: var(--text-muted); }
+.ahli-finance-modal-backdrop { position: fixed; inset: 0; z-index: 250; display: grid; place-items: center; overflow-y: auto; padding: 16px; background: rgba(15, 18, 24, .46); }
+.ahli-finance-modal { width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 18px; border-radius: var(--radius-lg); color: var(--text); background: var(--card-bg); box-shadow: var(--shadow-lg); }
+.ahli-finance-modal > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ahli-finance-modal h2 { font-size: 17px; }
+.ahli-finance-modal > p { margin: 4px 0 14px; color: var(--text-muted); font-size: 12px; }
+.ahli-finance-modal form { display: grid; gap: 12px; }
+.ahli-finance-modal textarea { resize: vertical; }
+.ahli-finance-modal input { direction: ltr; text-align: left; }
+.ahli-finance-modal footer { display: flex; justify-content: flex-start; gap: 8px; padding-top: 4px; }
+.ahli-finance-modal .error-banner { margin: 0; }
+.ahli-finance-readonly-rate { padding: 10px; border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--text-secondary); font-size: 12px; }
+.ahli-finance-preview { display: grid; gap: 6px; padding: 11px; border-radius: var(--radius-sm); background: var(--info-tint); color: var(--text-secondary); font-size: 12px; }
+.ahli-finance-preview > div { display: grid; gap: 5px; }
+.ahli-finance-preview > div span { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ahli-finance-preview bdi { direction: ltr; unicode-bidi: isolate; font-weight: 600; white-space: nowrap; }
+@media (max-width: 1000px) {
+  .ahli-finance-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ahli-finance-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ahli-finance-history-entry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ahli-finance-pending-list article { grid-template-columns: minmax(160px, 1.4fr) minmax(130px, 1fr) auto; }
+  .ahli-finance-pending-list article > div:nth-child(3) { display: none; }
+}
+@media (max-width: 640px) {
+  .ahli-finance-header { align-items: flex-start; padding-top: 12px; padding-bottom: 12px; }
+  .ahli-finance-header h1 { font-size: 18px; }
+  .ahli-finance-role { max-width: 48%; white-space: normal; font-size: 10px; }
+  .ahli-local-auth { order: 3; width: 100%; justify-content: flex-start; }
+  .ahli-finance-settings { align-items: stretch; flex-direction: column; }
+  .ahli-finance-settings input { width: 100%; }
+  .ahli-finance-metrics { gap: 8px; }
+  .ahli-finance-metrics article { padding: 11px; }
+  .ahli-finance-metrics strong { font-size: 14px; }
+  .ahli-finance-filters { grid-template-columns: 1fr; }
+  .ahli-finance-section { padding: 12px; }
+  .ahli-finance-section-heading { align-items: flex-start; }
+  .ahli-finance-pending-list article { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .ahli-finance-pending-list article > div:nth-child(2) { grid-column: 1; }
+  .ahli-finance-pending-list article > button { grid-column: 2; grid-row: 1 / span 2; white-space: normal; }
+  .ahli-finance-history-entry { grid-template-columns: 1fr; gap: 6px; }
+}

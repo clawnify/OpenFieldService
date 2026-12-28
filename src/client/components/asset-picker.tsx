@@ -21,15 +21,15 @@ export function AssetPicker({ customerId, value, onChange, initialAsset }: { cus
     return () => { current = false; };
   }, [customerId, search, revision]);
   return <div class="equipment-picker">
-    <label class="form-group">Find equipment<input type="search" disabled={!customerId} value={search} placeholder="Name, serial number, or model" onInput={(e) => setSearch(e.currentTarget.value)} /></label>
-    <label class="form-group">Equipment (optional)<select value={value ?? ""} disabled={!customerId || loading || !!error} onChange={(e) => onChange(e.currentTarget.value ? e.currentTarget.value : null)}>
-      <option value="">No equipment — customer job</option>
-      {value != null && !assets.some((a) => a.id === value) && <option value={value}>{initialAsset?.id === value && initialAsset.customer_id === customerId ? `${initialAsset.name} · ${initialAsset.serial_number} · ${initialAsset.site_name}` : `Linked equipment #${value}`}</option>}
-      {assets.map((asset) => <option key={asset.id} value={asset.id}>{asset.name} · {asset.serial_number} · {asset.site_name}{asset.status === "retired" ? " (retired)" : ""}</option>)}
+    <label class="form-group">البحث عن معدّة<input type="search" disabled={!customerId} value={search} placeholder="الاسم أو الرقم التسلسلي أو الطراز" onInput={(e) => setSearch(e.currentTarget.value)} /></label>
+    <label class="form-group">المعدّة (اختياري)<select value={value ?? ""} disabled={!customerId || loading || !!error} onChange={(e) => onChange(e.currentTarget.value ? e.currentTarget.value : null)}>
+      <option value="">دون معدّة — طلب مرتبط بالعميل فقط</option>
+      {value != null && !assets.some((a) => a.id === value) && <option value={value}>{initialAsset?.id === value && initialAsset.customer_id === customerId ? `${initialAsset.name} · ${initialAsset.serial_number} · ${initialAsset.site_name}` : `المعدّة المرتبطة رقم ${value}`}</option>}
+      {assets.map((asset) => <option key={asset.id} value={asset.id}>{asset.name} · {asset.serial_number} · {asset.site_name}{asset.status === "retired" ? " (مستبعدة من الخدمة)" : ""}</option>)}
     </select></label>
-    {loading && <p role="status">Loading equipment…</p>}
-    {error && <p role="alert" class="equipment-error">{error} <button type="button" class="btn" onClick={() => setRevision((n) => n + 1)}>Retry</button></p>}
-    {!loading && !error && total > 50 && <p class="text-muted">Showing the first 50 matches. Search by serial number to find more.</p>}
+    {loading && <p role="status">جارٍ تحميل المعدات…</p>}
+    {error && <p role="alert" class="equipment-error">{error} <button type="button" class="btn" onClick={() => setRevision((n) => n + 1)}>إعادة المحاولة</button></p>}
+    {!loading && !error && total > 50 && <p class="text-muted">يُعرض أول 50 تطابقاً. ابحث بالرقم التسلسلي للعثور على المزيد.</p>}
   </div>;
 }
 
@@ -44,19 +44,19 @@ export function JobEquipment({ job }: { job: Job }) {
     setBusy(true); setError("");
     try { await updateJob(job.id, { asset_id: value }); } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
   };
-  if (readOnly) return <section class="detail-section equipment-section" aria-label="Job equipment"><h3>Equipment</h3>
+  if (readOnly) return <section class="detail-section equipment-section" aria-label="معدات الطلب"><h3>المعدّة</h3>
     {job.asset_id != null
-      ? <button class="btn" onClick={() => navigate(`/assets/${job.asset_id}`)}>View equipment & history</button>
-      : <p class="text-muted">No equipment linked.</p>}
-    <p class="text-muted">Reconnect to change the equipment link.</p>
+      ? <button class="btn" onClick={() => navigate(`/assets/${job.asset_id}`)}>عرض المعدّة وسجلها</button>
+      : <p class="text-muted">لا توجد معدّة مرتبطة.</p>}
+    <p class="text-muted">أعد الاتصال بالإنترنت لتغيير ربط المعدّة.</p>
   </section>;
-  return <section class="detail-section equipment-section" aria-label="Job equipment"><h3>Equipment</h3>
+  return <section class="detail-section equipment-section" aria-label="معدات الطلب"><h3>المعدّة</h3>
     <fieldset disabled={busy}><AssetPicker customerId={job.customer_id} value={value} onChange={setValue} /></fieldset>
     <div class="equipment-actions">
-      <button class="btn" disabled={busy || value === job.asset_id} onClick={save}>{busy ? "Saving…" : "Save equipment link"}</button>
-      {job.asset_id != null && <button class="btn" onClick={() => navigate(`/assets/${job.asset_id}`)}>View equipment & history</button>}
+      <button class="btn" disabled={busy || value === job.asset_id} onClick={save}>{busy ? "جارٍ الحفظ…" : "حفظ ربط المعدّة"}</button>
+      {job.asset_id != null && <button class="btn" onClick={() => navigate(`/assets/${job.asset_id}`)}>عرض المعدّة وسجلها</button>}
     </div>
-    <p class="text-muted">Changing the equipment link keeps the job address unchanged.</p>
+    <p class="text-muted">تغيير المعدّة المرتبطة لا يغيّر عنوان الطلب.</p>
     {error && <p class="equipment-error" role="alert">{error}</p>}
   </section>;
 }

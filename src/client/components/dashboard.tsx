@@ -18,13 +18,13 @@ export function Dashboard() {
   return (
     <div class="page">
       <div class="page-header">
-        <h1>Dashboard</h1>
+        <h1>لوحة التحكم</h1>
       </div>
 
       {offlineUnavailable ? (
         <OfflineUnavailable
-          title="Dashboard"
-          description="Totals, customer counts, and revenue stay off-device. Your saved schedule and job packets are still available."
+          title="لوحة التحكم"
+          description="تبقى الإجماليات وأعداد العملاء والإيرادات خارج الجهاز. يظل الجدول وملفات الطلبات المحفوظة متاحة."
         />
       ) : (
         <div class="stats-grid">
@@ -34,7 +34,7 @@ export function Dashboard() {
           </div>
           <div class="stat-info">
             <div class="stat-value">{stats.jobs}</div>
-            <div class="stat-label">Total Jobs</div>
+            <div class="stat-label">إجمالي الطلبات</div>
           </div>
         </button>
         <button class="stat-card" onClick={() => navigate("/customers")}>
@@ -43,7 +43,7 @@ export function Dashboard() {
           </div>
           <div class="stat-info">
             <div class="stat-value">{stats.customers}</div>
-            <div class="stat-label">Customers</div>
+            <div class="stat-label">العملاء</div>
           </div>
         </button>
         <button class="stat-card" onClick={() => navigate("/schedule")}>
@@ -52,7 +52,7 @@ export function Dashboard() {
           </div>
           <div class="stat-info">
             <div class="stat-value">{stats.today_jobs}</div>
-            <div class="stat-label">Today's Jobs</div>
+            <div class="stat-label">طلبات اليوم</div>
           </div>
         </button>
         <div class="stat-card">
@@ -61,7 +61,7 @@ export function Dashboard() {
           </div>
           <div class="stat-info">
             <div class="stat-value">{stats.upcoming_jobs}</div>
-            <div class="stat-label">Upcoming</div>
+            <div class="stat-label">القادمة</div>
           </div>
         </div>
         <div class="stat-card">
@@ -70,7 +70,7 @@ export function Dashboard() {
           </div>
           <div class="stat-info">
             <div class="stat-value">{stats.completed_jobs}</div>
-            <div class="stat-label">Completed</div>
+            <div class="stat-label">مكتملة</div>
           </div>
         </div>
         <div class="stat-card">
@@ -78,8 +78,8 @@ export function Dashboard() {
             <DollarSign size={20} />
           </div>
           <div class="stat-info">
-            <div class="stat-value">${stats.revenue.toLocaleString()}</div>
-            <div class="stat-label">Revenue</div>
+            <div class="stat-value">${stats.revenue.toLocaleString("ar-SY-u-nu-latn")}</div>
+            <div class="stat-label">الإيرادات</div>
           </div>
         </div>
         <button class="stat-card" onClick={() => navigate("/invoices")}>
@@ -88,7 +88,7 @@ export function Dashboard() {
           </div>
           <div class="stat-info">
             <div class="stat-value">{stats.invoices_outstanding}</div>
-            <div class="stat-label">Outstanding Invoices</div>
+            <div class="stat-label">الفواتير غير المسددة</div>
           </div>
         </button>
         {stats.invoices_overdue > 0 && (
@@ -98,7 +98,7 @@ export function Dashboard() {
             </div>
             <div class="stat-info">
               <div class="stat-value">{stats.invoices_overdue}</div>
-              <div class="stat-label">Overdue</div>
+              <div class="stat-label">متأخرة</div>
             </div>
           </button>
         )}
@@ -107,16 +107,16 @@ export function Dashboard() {
 
       {todayJobs.length > 0 && (
         <div class="section">
-          <h2 class="section-title">Today's Schedule</h2>
+          <h2 class="section-title">جدول اليوم</h2>
           <div class="table-scroll">
             <table class="table">
               <thead>
                 <tr>
-                  <th>Time</th>
-                  <th>Job</th>
-                  <th>Customer</th>
-                  <th>Technician</th>
-                  <th>Status</th>
+                  <th>الوقت</th>
+                  <th>الطلب</th>
+                  <th>العميل</th>
+                  <th>الفني</th>
+                  <th>الحالة</th>
                 </tr>
               </thead>
               <tbody>
@@ -132,7 +132,7 @@ export function Dashboard() {
                           {job.technician_name}
                         </span>
                       ) : (
-                        <span class="text-muted">Unassigned</span>
+                        <span class="text-muted">غير معيّن</span>
                       )}
                     </td>
                     <td>

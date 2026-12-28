@@ -1,3 +1,4 @@
+import { serviceTypeLabel } from "../labels";
 import { useApp } from "../context";
 import { useState } from "preact/hooks";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-preact";
@@ -6,7 +7,7 @@ import { CreateJob } from "./create-job";
 import { OfflineUnavailable } from "./offline-unavailable";
 import { useConnectivity } from "../hooks/use-connectivity";
 
-const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DAY_NAMES = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
 export function ScheduleView() {
   const { scheduleJobs, scheduleStart, scheduleEnd, setScheduleRange, scheduleError, navigate } = useApp();
@@ -31,27 +32,27 @@ export function ScheduleView() {
   return (
     <div class="page">
       <div class="page-header">
-        <h1>Schedule</h1>
+        <h1>الجدول</h1>
         <button class="btn btn-primary" disabled={readOnly} onClick={() => setCreateDate(todayStr >= scheduleStart && todayStr <= scheduleEnd ? todayStr : scheduleStart)}>
-          <Plus size={16} /> New job
+          <Plus size={16} /> طلب جديد
         </button>
       </div>
       <div class="toolbar schedule-toolbar">
         <div class="page-header-right">
-          <button class="btn" disabled={readOnly} onClick={goToday}>Today</button>
-          <button class="btn btn-icon" disabled={readOnly} aria-label="Previous week" onClick={() => shiftWeek(-1)}><ChevronLeft size={16} /></button>
+          <button class="btn" disabled={readOnly} onClick={goToday}>اليوم</button>
+          <button class="btn btn-icon" disabled={readOnly} aria-label="الأسبوع السابق" onClick={() => shiftWeek(-1)}><ChevronLeft size={16} /></button>
           <span class="schedule-range" aria-live="polite">
-            {new Date(scheduleStart + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+            {new Date(scheduleStart + "T00:00:00").toLocaleDateString("ar-SY-u-nu-latn", { month: "short", day: "numeric" })}
             {" — "}
-            {new Date(scheduleEnd + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+            {new Date(scheduleEnd + "T00:00:00").toLocaleDateString("ar-SY-u-nu-latn", { month: "short", day: "numeric", year: "numeric" })}
           </span>
-          <button class="btn btn-icon" disabled={readOnly} aria-label="Next week" onClick={() => shiftWeek(1)}><ChevronRight size={16} /></button>
+          <button class="btn btn-icon" disabled={readOnly} aria-label="الأسبوع التالي" onClick={() => shiftWeek(1)}><ChevronRight size={16} /></button>
         </div>
       </div>
 
       {scheduleError && scheduleJobs.length === 0 ? (
         <OfflineUnavailable
-          title="Schedule"
+          title="الجدول"
           description={scheduleError}
           showScheduleAction={false}
         />
@@ -77,15 +78,15 @@ export function ScheduleView() {
                   >
                     <div class="schedule-job-time">{job.scheduled_time}</div>
                     <div class="schedule-job-title">{job.customer_name}</div>
-                    {job.service_type_name && <div class="schedule-job-service">{job.service_type_name}</div>}
+                    {job.service_type_name && <div class="schedule-job-service">{serviceTypeLabel(job.service_type_name)}</div>}
                     {job.technician_name && <div class="schedule-job-tech">{job.technician_name}</div>}
                   </button>
                 ))}
                 {dayJobs.length === 0 && (
-                  <div class="schedule-empty">No jobs</div>
+                  <div class="schedule-empty">لا توجد طلبات</div>
                 )}
               </div>
-              <button class="btn btn-ghost schedule-add-job" disabled={readOnly} aria-label={`Add job on ${dateObj.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}`} onClick={() => setCreateDate(day)}>
+              <button class="btn btn-ghost schedule-add-job" disabled={readOnly} aria-label={`Add job on ${dateObj.toLocaleDateString("ar-SY-u-nu-latn", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}`} onClick={() => setCreateDate(day)}>
                 <Plus size={14} /> Add job
               </button>
             </div>

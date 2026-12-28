@@ -14,11 +14,11 @@ export function InvoiceDetail() {
     <div class="page">
       <div class="page-header">
         <button class="btn btn-back" onClick={() => navigate("/invoices")}>
-          <ArrowLeft size={16} /> Back
+          <ArrowLeft size={16} /> رجوع
         </button>
         <div class="page-header-right">
           <button class="btn btn-danger" onClick={() => deleteInvoice(invoice.id)}>
-            <Trash2 size={14} /> Delete
+            <Trash2 size={14} /> حذف
           </button>
         </div>
       </div>
@@ -32,22 +32,22 @@ export function InvoiceDetail() {
 
           <div class="detail-meta-grid">
             <div class="detail-meta-item">
-              <span class="detail-meta-label">Customer</span>
+              <span class="detail-meta-label">العميل</span>
               <span>{invoice.customer_name || "—"}</span>
             </div>
             {invoice.job_identifier && (
               <div class="detail-meta-item">
-                <span class="detail-meta-label">Job</span>
+                <span class="detail-meta-label">الطلب</span>
                 <span class="identifier">{invoice.job_identifier}</span>
               </div>
             )}
             <div class="detail-meta-item">
-              <span class="detail-meta-label">Due Date</span>
-              <span>{invoice.due_date || "Not set"}</span>
+              <span class="detail-meta-label">تاريخ الاستحقاق</span>
+              <span>{invoice.due_date || "غير محدد"}</span>
             </div>
             {invoice.paid_date && (
               <div class="detail-meta-item">
-                <span class="detail-meta-label">Paid Date</span>
+                <span class="detail-meta-label">تاريخ السداد</span>
                 <span>{invoice.paid_date}</span>
               </div>
             )}
@@ -55,11 +55,11 @@ export function InvoiceDetail() {
 
           {/* Line items */}
           <div class="detail-section">
-            <h3>Line Items</h3>
+            <h3>بنود الفاتورة</h3>
             <div class="table-scroll">
               <table class="table">
                 <thead>
-                  <tr><th>Description</th><th>Qty</th><th>Unit Price</th><th class="text-right">Total</th></tr>
+                  <tr><th>الوصف</th><th>الكمية</th><th>سعر الوحدة</th><th class="text-right">الإجمالي</th></tr>
                 </thead>
                 <tbody>
                   {(invoice.lines || []).map((line) => (
@@ -73,17 +73,17 @@ export function InvoiceDetail() {
                 </tbody>
                 <tfoot>
                   <tr>
-                    <td colSpan={3} class="text-right text-muted">Subtotal</td>
+                    <td colSpan={3} class="text-right text-muted">المجموع الفرعي</td>
                     <td class="text-right">${invoice.subtotal.toFixed(2)}</td>
                   </tr>
                   {invoice.tax_rate > 0 && (
                     <tr>
-                      <td colSpan={3} class="text-right text-muted">Tax ({invoice.tax_rate}%)</td>
+                      <td colSpan={3} class="text-right text-muted">الضريبة ({invoice.tax_rate}%)</td>
                       <td class="text-right">${invoice.tax_amount.toFixed(2)}</td>
                     </tr>
                   )}
                   <tr>
-                    <td colSpan={3} class="text-right text-bold">Total</td>
+                    <td colSpan={3} class="text-right text-bold">الإجمالي</td>
                     <td class="text-right text-bold" style={{ fontSize: 16 }}>${invoice.total.toFixed(2)}</td>
                   </tr>
                 </tfoot>
@@ -93,7 +93,7 @@ export function InvoiceDetail() {
 
           {invoice.notes && (
             <div class="detail-section">
-              <h3>Notes</h3>
+              <h3>ملاحظات</h3>
               <p class="detail-notes">{invoice.notes}</p>
             </div>
           )}
@@ -101,7 +101,7 @@ export function InvoiceDetail() {
 
         <div class="detail-sidebar">
           <div class="detail-sidebar-section">
-            <h4>Status</h4>
+            <h4>الحالة</h4>
             <div class="status-buttons">
               {ALL_STATUSES.map((s) => (
                 <button
@@ -116,7 +116,7 @@ export function InvoiceDetail() {
           </div>
 
           <div class="detail-sidebar-section">
-            <h4>Due Date</h4>
+            <h4>تاريخ الاستحقاق</h4>
             <input
               type="date"
               value={invoice.due_date}

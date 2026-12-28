@@ -1,3 +1,4 @@
+import { serviceTypeLabel } from "../labels";
 import { useApp } from "../context";
 import { StatusBadge } from "./status-badge";
 import { Trash2 } from "lucide-preact";
@@ -16,7 +17,7 @@ export function JobRow({ job }: { job: Job }) {
         {job.service_type_name ? (
           <span class="service-pill" style={{ borderColor: job.service_type_color || "var(--text-muted)" }}>
             <span class="service-dot" style={{ background: job.service_type_color || "var(--text-muted)" }} />
-            {job.service_type_name}
+            {serviceTypeLabel(job.service_type_name)}
           </span>
         ) : (
           <span class="text-muted">—</span>
@@ -29,7 +30,7 @@ export function JobRow({ job }: { job: Job }) {
             {job.technician_name}
           </span>
         ) : (
-          <span class="text-muted">Unassigned</span>
+          <span class="text-muted">غير معيّن</span>
         )}
       </td>
       <td><StatusBadge status={job.status} /></td>

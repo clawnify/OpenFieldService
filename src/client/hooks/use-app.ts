@@ -305,7 +305,7 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
   const setJobsPage = useCallback((page: number) => setJobsPag((p) => ({ ...p, page })), []);
 
   const addJob = useCallback(async (data: {
-    customer_id: string; asset_id?: string | null; technician_id?: string | null; service_type_id?: string | null;
+    customer_id: string; asset_id?: string | null; technician_id?: string | null; provider_id?: string | null; service_type_id?: string | null;
     scheduled_date: string; scheduled_time?: string; duration?: number; price?: number;
     address?: string; notes?: string; priority?: Priority; is_recurring?: number; recurrence_interval?: string;
   }) => {
@@ -313,7 +313,7 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
     try {
       await Promise.all([fetchJobs(jobsPag, jobsSearch, jobsStatusFilter), fetchStats(), fetchSchedule(scheduleStart, scheduleEnd)]);
     } catch {
-      setError(`Job ${job.identifier} was created, but some lists could not refresh. Reload to update them.`);
+      setError(`تم إنشاء الطلب ${job.identifier}، لكن تعذّر تحديث بعض القوائم. أعد تحميل الصفحة لتحديثها.`);
     }
     return job;
   }, [jobsPag, jobsSearch, jobsStatusFilter, scheduleStart, scheduleEnd, fetchJobs, fetchStats, fetchSchedule]);
@@ -402,10 +402,11 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
   }, [jobsPag, jobsSearch, jobsStatusFilter, selectedJob, scheduleStart, scheduleEnd, navigate, fetchJobs, fetchStats, fetchSchedule]);
 
   const selectJob = useCallback(async (id: string | null) => {
-    if (id === null) { setSelectedJob(null); return; }
+    if (id === null) { setSelectedJob(null); return null; }
     setSelectedJob(null);
     const res = await api<{ job: Job }>("GET", `/api/jobs/${id}`);
     setSelectedJob(res.job);
+    return res.job;
   }, []);
 
   const addJobNote = useCallback(async (jobId: string, content: string) => {

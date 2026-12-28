@@ -27,11 +27,11 @@ export function TechnicianList() {
     return (
       <div class="page">
         <div class="page-header">
-          <h1>Technicians</h1>
+          <h1>الفنيون</h1>
         </div>
         <OfflineUnavailable
-          title="Technicians"
-          description="Team records stay off-device. Open Schedule to view saved visits and job packets."
+          title="الفنيون"
+          description="تبقى سجلات الفريق خارج الجهاز. افتح الجدول لعرض الزيارات وملفات الطلبات المحفوظة."
         />
       </div>
     );
@@ -40,16 +40,16 @@ export function TechnicianList() {
   return (
     <div class="page">
       <div class="page-header">
-        <h1>Technicians</h1>
+        <h1>الفنيون</h1>
         <button class="btn btn-primary" disabled={readOnly} onClick={() => setShowCreate(true)}>
-          <Plus size={16} /> Add Technician
+          <Plus size={16} /> إضافة فني
         </button>
       </div>
 
       <div class="table-scroll">
         {technicians.length === 0 ? (
           <div class="empty-state">
-            <p>No technicians yet</p>
+            <p>لا يوجد فنّيون بعد</p>
             <button class="btn" onClick={() => setShowCreate(true)}>
               Add your first technician
             </button>
@@ -58,13 +58,13 @@ export function TechnicianList() {
           <table class="table">
             <thead>
               <tr>
-                <th>Color</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Active Jobs</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th>اللون</th>
+                <th>الاسم</th>
+                <th>البريد الإلكتروني</th>
+                <th>الهاتف</th>
+                <th>الطلبات النشطة</th>
+                <th>الحالة</th>
+                <th>الإجراءات</th>
               </tr>
             </thead>
             <tbody>
@@ -81,13 +81,13 @@ export function TechnicianList() {
                       <td>{t.job_count || 0}</td>
                       <td>
                         <span class={`status-badge-sm ${t.active ? "active" : "inactive"}`}>
-                          {t.active ? "Active" : "Inactive"}
+                          {t.active ? "نشط" : "غير نشط"}
                         </span>
                       </td>
                       <td>
                         <div class="action-btns">
-                          <button class="btn btn-sm" onClick={() => saveEdit(t.id)}>Save</button>
-                          <button class="btn btn-sm" onClick={() => setEditingId(null)}>Cancel</button>
+                          <button class="btn btn-sm" onClick={() => saveEdit(t.id)}>حفظ</button>
+                          <button class="btn btn-sm" onClick={() => setEditingId(null)}>إلغاء</button>
                         </div>
                       </td>
                     </>
@@ -103,7 +103,7 @@ export function TechnicianList() {
                           class={`status-badge-sm clickable ${t.active ? "active" : "inactive"}`}
                           onClick={() => updateTechnician(t.id, { active: t.active ? 0 : 1 })}
                         >
-                          {t.active ? "Active" : "Inactive"}
+                          {t.active ? "نشط" : "غير نشط"}
                         </button>
                       </td>
                       <td>

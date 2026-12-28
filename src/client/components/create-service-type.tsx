@@ -14,7 +14,7 @@ export function CreateServiceType({ onClose }: { onClose: () => void }) {
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
-    if (!name.trim()) { setError("Name is required"); return; }
+    if (!name.trim()) { setError("الاسم مطلوب"); return; }
     setSubmitting(true);
     try {
       await addServiceType({
@@ -36,36 +36,36 @@ export function CreateServiceType({ onClose }: { onClose: () => void }) {
     <div class="modal-overlay" onClick={onClose}>
       <div class="modal modal-sm" onClick={(e) => e.stopPropagation()}>
         <div class="modal-header">
-          <h2>Add Service Type</h2>
+          <h2>إضافة نوع خدمة</h2>
           <button class="btn-icon" onClick={onClose}><X size={18} /></button>
         </div>
         <form onSubmit={handleSubmit}>
           <div class="form-grid">
             <div class="form-group full-width">
               <label>Name *</label>
-              <input type="text" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} required placeholder="e.g., Standard Service" />
+              <input type="text" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} required placeholder="مثال: صيانة دورية" />
             </div>
             <div class="form-group full-width">
-              <label>Description</label>
-              <textarea rows={2} value={description} onInput={(e) => setDescription((e.target as HTMLTextAreaElement).value)} placeholder="Brief description..." />
+              <label>الوصف</label>
+              <textarea rows={2} value={description} onInput={(e) => setDescription((e.target as HTMLTextAreaElement).value)} placeholder="اكتب وصفاً مختصراً…" />
             </div>
             <div class="form-group">
-              <label>Default Duration (min)</label>
+              <label>المدة الافتراضية (دقيقة)</label>
               <input type="number" value={defaultDuration} onInput={(e) => setDefaultDuration(parseInt((e.target as HTMLInputElement).value, 10) || 0)} />
             </div>
             <div class="form-group">
-              <label>Default Price ($)</label>
+              <label>السعر الافتراضي ($)</label>
               <input type="number" step="0.01" value={defaultPrice} onInput={(e) => setDefaultPrice(parseFloat((e.target as HTMLInputElement).value) || 0)} />
             </div>
             <div class="form-group">
-              <label>Color</label>
+              <label>اللون</label>
               <input type="color" value={color} onChange={(e) => setColor((e.target as HTMLInputElement).value)} />
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn" onClick={onClose}>Cancel</button>
+            <button type="button" class="btn" onClick={onClose}>إلغاء</button>
             <button type="submit" class="btn btn-primary" disabled={submitting}>
-              {submitting ? "Adding..." : "Add Service Type"}
+              {submitting ? "جارٍ الإضافة…" : "إضافة نوع خدمة"}
             </button>
           </div>
         </form>

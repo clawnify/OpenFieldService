@@ -1,5 +1,37 @@
+ # AHLI – Service Operations Platform
+
+AHLI is an operational service coordination platform built on top of OpenFieldService, initially designed for the Syrian market, starting with Damascus and Rural Damascus.
+
+AHLI connects customers with independent service providers through a centralized coordination and management workflow. The platform is designed to support day-to-day operations without directly employing service providers or managing physical inventory.
+
+## AHLI Features
+
+- **Provider management** — register, manage, and deactivate individual and business service providers.
+- **Service areas** — define geographic coverage and associate providers with the areas they serve.
+- **Order management** — create and track service requests through their operational lifecycle.
+- **Provider assignment** — assign eligible providers based on service type and geographic coverage.
+- **Financial management** — calculate platform commissions and provider entitlements for completed orders.
+- **Commission controls** — configure the default commission rate and manage order-specific financial adjustments.
+- **Audit history** — retain financial adjustments and order status history.
+- **Role-based access** — separate Admin and Operations permissions.
+
+## Security and Access
+
+Production access is designed to use Cloudflare Access for authentication and role assignment. Local development authentication is available only through the explicitly enabled local Wrangler development environment.
+
+See [CLOUDFLARE_ACCESS.md](CLOUDFLARE_ACCESS.md) for configuration instructions.
+
+## Financial Model
+
+AHLI records financial calculations in USD. The platform commission and provider entitlement are calculated when an order's financial record is approved. Commission rates are stored as snapshots on individual orders, preserving historical calculations when the default rate changes.
+
+The current implementation records financial entitlements and adjustments; it does not process payments, collect funds, or transfer money.
+
+## Project Structure
+
+AHLI extends the original OpenFieldService application. The existing scheduling, customer, equipment, and field-service capabilities remain part of the codebase alongside the AHLI operational modules.
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="readme-banner-dark.png" />
+ <source media="(prefers-color-scheme: dark)" srcset="readme-banner-dark.png" />
   <img src="readme-banner.png" alt="OpenFieldService — weekly dispatch with a floating conceptual technician assignment panel" width="100%" />
 </picture>
 
@@ -342,3 +374,4 @@ Running this app outside Clawnify? There is no sign-in in the code, so put your 
 ## License
 
 [MIT](LICENSE)
+Deployment trigger for arabic-interface.
