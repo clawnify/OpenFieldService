@@ -175,7 +175,7 @@ controls grow to touch size and tables scroll within their own region.
 Append `?agent` to the URL:
 
 ```
-http://localhost:5174/?agent
+http://localhost:5173/?agent
 ```
 
 This activates an agent-friendly UI with:
@@ -203,13 +203,30 @@ JOB_ID="<job-uuid>"
 curl -X POST "http://localhost:8787/api/jobs/$JOB_ID/invoice"
 ```
 
+## Run it on your own server
+
+```bash
+pnpm install
+pnpm start
+```
+
+This builds the app and serves it at `http://127.0.0.1:8080`. Your data stays on that machine, in the `data/` folder. Use another port with `pnpm start --port 9000`.
+
+Before anyone else uses it:
+
+- **Put a sign-in in front of it.** The app has none, so whoever can reach it can read and change everything. It only answers on the machine itself: open it to your team through a reverse proxy that asks people to log in.
+- **Have the proxy remove incoming `X-Clawnify-*` headers.** On Clawnify they say who is making a request, and the app trusts them.
+- **Back up `data/`.** Stop the app, copy the folder, then update. `pnpm start` creates new tables, but it does not add new columns to the tables you already have.
+
+It runs as one process on one machine, on a runtime made for development. That suits one team, not a public website.
+
 ## Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
 | **Frontend** | Preact, TypeScript, Vite |
 | **Backend** | Hono, Node.js |
-| **Database** | SQLite (better-sqlite3) |
+| **Database** | SQLite |
 | **Validation** | Zod, @hono/zod-openapi |
 | **Icons** | Lucide |
 
