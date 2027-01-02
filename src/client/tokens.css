@@ -1,22 +1,26 @@
-/* Clawnify app instruction tokens. Override these to rebrand the whole app. */
+
+/* Fixit brand colors */
 :root {
   color-scheme: light;
   --bg: #ffffff;
   --card-bg: #ffffff;
-  --surface-sunken: #f7f7f5;
-  --border: #e5e3de;
-  --border-subtle: #e5e3de;
+  --surface-sunken: #fff7f0;
+  --border: #eee1d6;
+  --border-subtle: #eee1d6;
   --text: #1b1a19;
   --text-secondary: #646360;
   --text-muted: #646360;
   --faint: #9a9893;
-  --primary: #1b1a19;
-  --primary-hover: #333130;
+
+  --primary: #f47a20;
+  --primary-hover: #d96512;
   --on-primary: #ffffff;
-  --primary-light: rgba(0, 0, 0, 0.04);
-  --accent: #df3656;
-  --accent-tint: #f9eded;
-  --ring: #df3656;
+  --primary-light: rgba(244, 122, 32, 0.09);
+
+  --accent: #e66b16;
+  --accent-tint: #fff0e3;
+  --ring: #f47a20;
+
   --info: #173ec4;
   --info-tint: #ecf0f9;
   --success: #2b5f3c;
@@ -26,6 +30,7 @@
   --danger: #8a2f2d;
   --danger-tint: #f9edec;
   --danger-hover: #e1363a;
+
   --row-hover: var(--surface-sunken);
   --shadow-edge: inset 0 0 0 1px var(--border);
   --shadow: 0 0 2px rgba(28,40,64,0.18), 0 1px 3px rgba(0,0,0,0.04);
@@ -38,25 +43,29 @@
   --gutter: 1.5rem;
   --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
+
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --bg: #100f0e;
     --card-bg: #161615;
-    --surface-sunken: #222120;
-    --border: #2e2e2c;
-    --border-subtle: #2e2e2c;
+    --surface-sunken: #241b15;
+    --border: #3a2b20;
+    --border-subtle: #3a2b20;
     --text: #efeeed;
     --text-secondary: #c0bdb9;
     --text-muted: #c0bdb9;
     --faint: #82807c;
-    --primary: #efeeed;
-    --primary-hover: #d6d4d1;
-    --on-primary: #100f0e;
-    --primary-light: rgba(255,255,255,0.06);
-    --accent: #e4415d;
-    --accent-tint: #3b1c1e;
-    --ring: #e4415d;
+
+    --primary: #ff984b;
+    --primary-hover: #ffb477;
+    --on-primary: #24130a;
+    --primary-light: rgba(255, 152, 75, 0.12);
+
+    --accent: #ff984b;
+    --accent-tint: #3b2518;
+    --ring: #ff984b;
+
     --info: #b5c4e5;
     --info-tint: #12234f;
     --success: #86da9e;
@@ -65,7 +74,7 @@
     --warning-tint: #2d2518;
     --danger: #e6b7b2;
     --danger-tint: #3b1c1a;
-    --danger-hover: #e64243;
+
     --shadow: var(--shadow-edge);
     --shadow-lg: var(--shadow-edge);
   }
